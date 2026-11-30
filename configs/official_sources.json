@@ -1,0 +1,12 @@
+{
+  "plantdoc": [
+    "https://github.com/pratikkayal/PlantDoc-Dataset"
+  ],
+  "plantvillage": [
+    "https://github.com/spMohanty/PlantVillage-Dataset",
+    "https://huggingface.co/datasets/mohanty/PlantVillage"
+  ],
+  "smartphone": [
+    "team://collection"
+  ]
+}

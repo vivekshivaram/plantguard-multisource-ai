@@ -1,0 +1,58 @@
+# Local data and generated manifests
+/data/raw/
+/data/processed/
+/data/manifests/**
+!/data/manifests/dataset_registry.example.csv
+!/data/manifests/image_inventory.example.csv
+!/data/manifests/label_mapping.example.csv
+!/data/manifests/smartphone_metadata.example.csv
+
+# Generated model artifacts
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.h5
+*.hdf5
+*.keras
+*.safetensors
+/models/**/saved_model.pb
+/models/**/variables/
+
+# Runtime reports and logs; author documentation under docs/
+/reports/**
+!/reports/README.md
+*.log
+/runs/
+/wandb/
+/mlruns/
+
+# Python packaging and caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+.eggs/
+/build/
+/dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Local credentials and environment files
+.env
+.env.*
+!.env.example
+!.env.template
+*.pem
+*.key
+/secrets/
+credentials.json
+secrets.yaml
+secrets.yml
+
+# Operating-system artifacts
+Thumbs.db
+Desktop.ini
+.DS_Store

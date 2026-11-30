@@ -1,0 +1,30 @@
+{
+  "G1": {
+    "evidence": "",
+    "input_sha256": {
+      "registry": ""
+    },
+    "reviewed_at": "",
+    "reviewed_by": "",
+    "status": "pending"
+  },
+  "G2": {
+    "evidence": "",
+    "input_sha256": {
+      "mappings": ""
+    },
+    "reviewed_at": "",
+    "reviewed_by": "",
+    "status": "pending"
+  },
+  "G3": {
+    "evidence": "",
+    "input_sha256": {
+      "decisions": "",
+      "quality": ""
+    },
+    "reviewed_at": "",
+    "reviewed_by": "",
+    "status": "pending"
+  }
+}

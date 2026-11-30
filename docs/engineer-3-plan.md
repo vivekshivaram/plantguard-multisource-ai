@@ -1,0 +1,59 @@
+# Engineer 3: Evaluation, Explainability, and Reporting
+
+**Owner:** Engineer 3. **Status:** pending. Do not imply evaluation tooling, trained models, or results already exist. Begin operational evaluation only after the upstream handoff is accepted.
+
+## Phase 1: Accept Evaluation Inputs (A8)
+
+**Inputs:** [Engineer 1](engineer-1-plan.md)'s G1-G4 evidence, [Engineer 2](engineer-2-plan.md)'s G5-approved runs, frozen checkpoints, public manifests, class order, and inference configuration.
+
+- [ ] Accept input versions, provenance, labels, grouping audit, class support, checkpoint identifiers, and deterministic preprocessing.
+- [ ] Define accuracy, macro F1-score, balanced accuracy, per-class precision/recall, confusion matrices, and source-specific reporting with explicit denominators and undefined-metric handling.
+- [ ] Confirm evaluation outputs retain image IDs, true labels, predictions, scores, source, and model/manifest versions for traceability.
+- [ ] Keep smartphone images and outputs sealed; preparation is not G6 authorization.
+
+**Deliverables:** evaluation specification and accepted handoff. **Acceptance:** missing artifacts or approvals block execution rather than producing assumed results. No tests or CI test jobs are requested.
+
+## Phase 2: Evaluate Public Data (A8)
+
+**Inputs:** frozen E1-E4 checkpoints and accepted `test_public.csv` with source provenance.
+
+- [ ] Calculate overall and separate PlantVillage/PlantDoc metrics on actual predictions, including class support and exclusions.
+- [ ] Produce confusion matrices, frequent confusion pairs, and an error gallery including high-confidence incorrect predictions.
+- [ ] Compare E1-E4 using compatible partitions and class definitions; state differences that limit comparisons.
+- [ ] Record coverage gaps and limitations; do not report only overall accuracy or feed public-test findings back into tuning of the reported models.
+
+**Deliverables:** `metrics.csv`, prediction artifacts, confusion matrices, public error gallery. **Acceptance:** values reconcile with real prediction records and declared metric definitions; missing outputs remain `MISSING`.
+
+## Phase 3: Independent Smartphone Evaluation (E5, G6)
+
+**Inputs:** team-authorized G6 record, validation-selected frozen model and thresholds, protected `test_smartphone.csv`, approved collection labels.
+
+- [ ] Confirm that the model, thresholds, class ordering, and preprocessing were fixed before holdout release and that no smartphone data informed development.
+- [ ] Run **E5: frozen best model on the final smartphone test**, as a one-time independent evaluation.
+- [ ] Record holdout access, artifact versions, execution details, counts, failures, and actual smartphone metrics separately from public-source results.
+- [ ] Disclose class imbalance, small sample size, uncertain/excluded labels, collection bias, and domain shift; do not overstate generalization.
+- [ ] Document any interrupted execution and its disposition. Do not repeatedly evaluate or tune against this holdout; later development requires a new independent evaluation design.
+
+**Deliverables:** protected E5 predictions, smartphone metrics/confusion matrix, access and execution record. **Acceptance:** the team can verify G6 preceded access and E5 was not a model-selection loop.
+
+## Phase 4: Explainability Review (A9)
+
+**Inputs:** selected frozen model and actual correct, incorrect, and uncertain predictions; smartphone examples only after G6/E5.
+
+- [ ] Generate Grad-CAM examples for correct, incorrect, and uncertain predictions.
+- [ ] Flag attention concentrated on backgrounds rather than leaf symptoms and record reviewer observations.
+- [ ] State that heat maps are qualitative review aids, not proof of model reasoning or disease diagnosis.
+
+**Deliverables:** Grad-CAM gallery and explainability review sheet. **Acceptance:** examples trace to actual model outputs and do not trigger holdout-based tuning.
+
+## Phase 5: Results and Operational Handoff (A10, G7)
+
+**Inputs:** approved logs, predictions, metrics, provenance, limitations, and explainability review.
+
+- [ ] Validate all metrics against actual outputs and record Engineer 3's G7 approval.
+- [ ] Produce E1-E5 comparison tables, weekly progress summaries, methodology, results, limitations, presentation tables, and a concise STAR (Situation, Task, Action, Result) delivery summary.
+- [ ] Mark unavailable values and incomplete work `MISSING`; distinguish code implemented, data approved, jobs executed, and outcomes measured.
+- [ ] Record each engineer's and automation agent's contributions, artifact locations, reproducibility instructions, and known failure cases.
+- [ ] Retain source attribution and the professional screening, not agricultural diagnosis, disclaimer throughout the report and handoff.
+
+**Deliverables:** reviewed report, presentation tables, STAR summary, G7 record, reproducibility handoff. **Acceptance:** all completion claims have evidence, privacy/access controls remain intact, and unresolved limitations are explicit.

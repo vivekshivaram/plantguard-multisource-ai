@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "plant-health"
+version = "0.1.0"
+description = "Approved-source plant image data preparation"
+requires-python = ">=3.11"
+dependencies = ["Pillow>=9", "numpy>=1.24", "scipy>=1.10"]
+
+[project.optional-dependencies]
+download = ["truststore>=0.9"]
+
+[project.scripts]
+plant-health = "plant_health.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
