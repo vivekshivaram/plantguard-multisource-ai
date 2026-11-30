@@ -16,6 +16,14 @@ MANIFEST_FIELDS = [
 ]
 
 
+def filesystem_root(path: Path) -> Path:
+    resolved = path.resolve()
+    text = str(resolved)
+    if os.name == "nt" and not text.startswith("\\\\?\\"):
+        return Path("\\\\?\\UNC\\" + text[2:] if text.startswith("\\\\") else "\\\\?\\" + text)
+    return resolved
+
+
 def resolve(root: Path, value: str | Path) -> Path:
     path = Path(value)
     return (path if path.is_absolute() else root / path).resolve()

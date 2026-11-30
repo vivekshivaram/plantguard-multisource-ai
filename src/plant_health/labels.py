@@ -8,7 +8,7 @@ from .common import read_csv, write_csv
 from .templates import MAPPING_FIELDS
 
 
-def normalize(label: str, source: str = None) -> str:
+def normalize(label: str, source: str | None = None) -> str:
     """Normalize label to standard form; backward-compatible default behavior.
     
     Args:
@@ -95,7 +95,7 @@ def propose(root: Path, inventory_path: Path, output: Path, unmatched: Path) -> 
         - unmatched: unmatched_labels.csv with labels requiring human review.
     """
     inventory = read_csv(inventory_path, ["source", "original_label"])
-    pairs = sorted({(row["source"], row["original_label"]) for row in inventory if row["source"] != "smartphone"})
+    pairs = sorted({(row["source"], row["original_label"]) for row in inventory if row["source"] in {"plantvillage", "plantdoc"}})
     if not pairs:
         raise ValueError("No public labels available for mapping proposals.")
     
@@ -129,15 +129,26 @@ def propose(root: Path, inventory_path: Path, output: Path, unmatched: Path) -> 
                 note = info.get("note", "Ambiguous mapping; review required.")
                 row["notes"] = note + (f" Candidate(s): {'; '.join(candidates)}." if candidates else "")
                 # Leave standard_label blank for genuinely ambiguous cases
+                rows.append(row)
                 unmatched_rows.append(row)
             else:
                 # Unexpected label not in conservative or candidate lists
                 row["notes"] = f"Unexpected label not in known plantdoc set; verify source or exclude."
+                rows.append(row)
                 unmatched_rows.append(row)
         else:
             # Other sources (e.g., external_web, smartphone) are excluded per request.
             continue
     
+    shared_sources: dict[str, set[str]] = defaultdict(set)
+    for row in rows:
+        if row["standard_label"]:
+            shared_sources[row["standard_label"]].add(row["source"])
+    for row in rows:
+        if row["standard_label"] and len(shared_sources[row["standard_label"]]) < 2:
+            row["notes"] += " No confirmed naming equivalent in both public sources; review or exclude."
+            if row not in unmatched_rows:
+                unmatched_rows.append(row)
     write_csv(root, output, MAPPING_FIELDS, rows)
     write_csv(root, unmatched, MAPPING_FIELDS, unmatched_rows)
     

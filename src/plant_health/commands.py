@@ -4,7 +4,7 @@ import argparse
 from contextlib import chdir
 from pathlib import Path
 
-from .common import output_path, resolve
+from .common import filesystem_root, output_path, resolve
 
 
 def validate_outputs(root: Path, outputs: list[Path], inputs: list[Path]) -> None:
@@ -16,7 +16,7 @@ def validate_outputs(root: Path, outputs: list[Path], inputs: list[Path]) -> Non
 
 
 def run(args: argparse.Namespace) -> None:
-    args.root = args.root.resolve()
+    args.root = filesystem_root(args.root)
     root = args.root
     for name, value in vars(args).items():
         if isinstance(value, Path) and name != "root":

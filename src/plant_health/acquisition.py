@@ -14,14 +14,14 @@ def load_acquisition(source_dir: Path) -> dict:
     if not acq_path.is_file():
         raise ValueError(f"acquisition.json not found in {source_dir}")
     
-    with acq_path.open("r", encoding="utf-8") as f:
-        acq = json.load(f)
+    with acq_path.open("r", encoding="utf-8") as stream:
+        acq = json.load(stream)
     
     if acq.get("download_status") != "complete":
         raise ValueError(f"Acquisition download_status is {acq.get('download_status')}, not complete")
     
-    if acq.get("integration_status") != "not_registered":
-        raise ValueError(f"Acquisition integration_status is {acq.get('integration_status')}, expected not_registered")
+    if acq.get("source") != source_dir.name or not acq.get("version"):
+        raise ValueError("Acquisition source/version does not match its directory")
     
     return acq
 
@@ -31,6 +31,9 @@ def extract_readme_and_license(root: Path, source: str, source_dir: Path, acq: d
     Extract README and license paths/checksums from provenance.
     
     Returns: (readme_path, readme_sha256, license_path, license_sha256)
+    
+    For plantvillage: README.md from HuggingFace contains license metadata
+    For plantdoc: Separate README.md and LICENSE.txt files
     """
     provenance_dir = source_dir / "provenance"
     
@@ -52,11 +55,18 @@ def extract_readme_and_license(root: Path, source: str, source_dir: Path, acq: d
     if not readme_path_rel:
         raise ValueError(f"Could not find README for {source} in {provenance_dir}")
     
-    # Find license - plantvillage observes license from metadata, plantdoc has explicit file
+    # Find license file
     license_path_rel = None
     license_sha256_val = ""
     
-    if source == "plantdoc":
+    if source == "plantvillage":
+        # PlantVillage: README.md contains cc-by-sa-3.0 in YAML frontmatter
+        license_candidate = provenance_dir / "README.md"
+        if license_candidate.is_file():
+            license_path_rel = relative(root, license_candidate)
+            license_sha256_val = sha256(license_candidate)
+    elif source == "plantdoc":
+        # PlantDoc: Explicit LICENSE.txt file in provenance/source/
         license_candidate = provenance_dir / "source" / "LICENSE.txt"
         if license_candidate.is_file():
             license_path_rel = relative(root, license_candidate)
@@ -83,8 +93,9 @@ def build_registry_row(root: Path, source: str, source_dir: Path, acq: dict,
     if source_url not in OFFICIAL_SOURCES.get(source, []):
         raise ValueError(f"Source URL {source_url} not in OFFICIAL_SOURCES for {source}")
     
-    # Raw directory is always data/raw/{source}
-    raw_dir = f"data/raw/{source}"
+    raw_dir = relative(root, source_dir / "images")
+    if not (source_dir / "images").is_dir():
+        raise ValueError(f"Missing extracted images for {source}")
     
     # Extract archive info
     archive_data = acq.get("archive", {})
@@ -92,7 +103,15 @@ def build_registry_row(root: Path, source: str, source_dir: Path, acq: dict,
     archive_sha256_val = archive_data.get("sha256", "")
     
     if archive_path:
-        archive_path = relative(root, resolve(root, archive_path))
+        archive_file = resolve(source_dir, archive_path.replace("\\", "/"))
+        if not archive_file.is_relative_to(source_dir.resolve()):
+            raise ValueError("Archive path escapes its source directory")
+        archive_path, actual_checksum = evidence(root, archive_file)
+        if actual_checksum != archive_sha256_val:
+            raise ValueError(f"Archive checksum mismatch for {source}")
+    else:
+        raise ValueError(f"Archive evidence missing for {source}")
+    log_path, log_checksum = evidence(root, source_dir / "acquisition.json")
     
     # Build row with all required fields
     row = dict.fromkeys(REGISTRY_FIELDS, "")
@@ -110,8 +129,8 @@ def build_registry_row(root: Path, source: str, source_dir: Path, acq: dict,
         approved_at="",
         archive_path=archive_path,
         archive_sha256=archive_sha256_val,
-        download_log_path="",
-        download_log_sha256="",
+        download_log_path=log_path,
+        download_log_sha256=log_checksum,
         downloaded_at=acq.get("completed_at_utc", ""),
         registered_at=datetime.now(timezone.utc).isoformat(),
     )
@@ -145,11 +164,6 @@ def import_acquisitions(root: Path, registry_path: Path) -> None:
         if not acq_path.is_file():
             continue
         
-        # Check if already registered
-        if (source,) in existing_sources:
-            print(f"Source {source} already registered; skipping")
-            continue
-        
         # Load and validate acquisition
         acq = load_acquisition(source_dir)
         
@@ -164,6 +178,13 @@ def import_acquisitions(root: Path, registry_path: Path) -> None:
             readme_path, readme_sha256_val,
             license_path, license_sha256_val
         )
+        if (source,) in existing_sources:
+            previous = existing_sources[(source,)]
+            for field in ("raw_dir", "source_url", "archive_path", "archive_sha256"):
+                if previous[field] != row[field]:
+                    raise ValueError(f"Existing {source} registry {field} conflicts with acquisition")
+            print(f"Source {source} already registered; existing decisions preserved")
+            continue
         
         # Check for directory conflicts
         raw_dir = resolve(root, row["raw_dir"])
@@ -195,7 +216,7 @@ def import_acquisitions(root: Path, registry_path: Path) -> None:
             stream.write(
                 f"{row['registered_at']} IMPORT_ACQUISITION source={source} "
                 f"url={row['source_url']} archive_sha256={row['archive_sha256'] or 'not-supplied'} "
-                f"download_log=automatic_verification_pending; pending human approval\n"
+                f"download_log={row['download_log_path']}; pending human approval\n"
             )
     
     print(f"Registry updated with {len(acquired_sources)} source(s)")
