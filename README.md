@@ -133,6 +133,34 @@ The four split manifests and audit report are written under `data/manifests/spli
 
 Repeat for validation and public evaluation using separate destinations. Preprocessing verifies original checksums, preserves aspect ratio, and writes 224 x 224 RGB PNGs with a configuration record. It refuses existing outputs and nonpublic sources. Full-scale split allocation and preprocessing remain unverified until human approval and missing grouping decisions are complete.
 
+## Engineer 1 Candidate Handoff and Engineer 2 Preparation
+
+The remaining automated handoff preparation and limited pre-training setup are implemented:
+
+```powershell
+& $py scripts/prepare_data_handoff.py --collect-references
+& $py scripts/finalize_data_handoff.py
+& $py scripts/prepare_pretraining.py --workers 18
+```
+
+The finalizer's default is **readiness only**: it verifies current bindings and never records approvals or writes a release. Candidate artifacts are under `data/manifests/handoff_candidate/`; pre-training evidence is under `reports/pretraining/`; source papers and citation/checksum records are under `reports/source_references/`. See the [license dossier](docs/source-license-review.md).
+
+The conservative candidate contains **3,038 images**: **2,055 train / 414 validation / 569 public test**, across apple scab, grape black rot, and tomato two-spotted spider mites. Missing PlantVillage leaf groups are excluded, never invented as singletons. PlantDoc missing groups become conservative whole-source-class cohorts, not biological leaf IDs; connected test images protect their original boundary through explicit development exclusions. Every candidate label remains `review`. Production preprocessing and training loaders reject these candidates.
+
+Only **2 PlantDoc training images** survive; E2-E4 are explicitly flagged as unsuitable for a meaningful source-diversity comparison. The website sample covers only two of these three candidate classes; spider mites has no sampled website class. Neither additional class coverage nor scientific independence is claimed. The original 42,941 conflict-resolved candidates and the stricter 3,038-image candidate are different scopes, not contradictory counts.
+
+The 18-worker pre-training audit rehashed and decoded all 3,038 originals, checked provisional source boundaries/component isolation, and generated class order, per-source/class counts, train-only loss weights, and E1-E4 proposals from [configs/pretraining.json](configs/pretraining.json). [src/plant_health/training.py](src/plant_health/training.py) implements approved-manifest loaders, reproducible workers, deterministic validation transforms, training-only augmentation, and EfficientNet-B0/MobileNetV3-Small classifier setup. Both architectures produced finite `(2, 3)` logits on synthetic inputs using the RTX PRO 2000 Blackwell GPU. **No production loaders were released, pretrained weights downloaded, optimization run, checkpoint created, or model performance measured.**
+
+The installed system packages are `torch 2.11.0+cu128` and `torchvision 0.26.0+cu128`; no installation was needed. A future Blackwell setup must use matching CUDA 12.8 packages, not replace these with default CPU wheels. The proposed padding recipe shares ImageNet normalization with the official weights but differs from their resize/center-crop recipe; G5 must explicitly accept that choice.
+
+After real human review, the named reviewer can activate the candidate with explicit policy acceptance:
+
+```powershell
+& $py scripts/finalize_data_handoff.py --execute --reviewer '<actual human reviewer>' --noncommercial-use --accept-license-uncertainties --accept-source-labels --accept-conservative-policy
+```
+
+This command snapshots approved inputs, binds G1-G3 to their actual SHA-256 values, and runs the existing official split validator into `data/manifests/release_v1/`. It does not modify original review files or grant G4/G5. The generated `g4_acceptance.json` remains pending until Engineer 1 reviews actual split integrity and Engineer 2 accepts it. The data-loader factory checks this acceptance and its report digest before exposing production batches. No reviewer was available during this preparation; **G1-G5 have not been fabricated or bypassed**. E5 website release remains separate and pending.
+
 ## Delivery Checklist
 
 - [x] Professional repository structure, ignore rules, and three phased engineer plans.
@@ -143,6 +171,9 @@ Repeat for validation and public evaluation using separate destinations. Preproc
 - [x] Exact publisher leaf-ID matching, transitive boundary-conflict audit, approval hash checks, and preservation of review decisions.
 - [x] Holdout-first conflict resolution: 148 original boundary-conflict components resolved by exclusions; 42,941 public candidates remain.
 - [x] Website evaluation acquisition and fixed 300-image sample, full-public overlap audit, 32 quarantines, 268 pending-review candidates.
+- [x] Conservative 3,038-image candidate handoff, immutable input/output bindings, and named-human release activation tooling.
+- [x] Official source papers/reference pages retained and checksummed; license/provenance dossier prepared.
+- [x] Engineer 2 pre-training configuration, gated loader/model setup, full candidate original-file audit, and offline GPU architecture checks.
 - [ ] [Master plan](Plan%20Plan.md): approve scope, ownership, scientific controls, and G1-G7.
 - [ ] [Engineer 1 phased checklist](docs/engineer-1-plan.md): obtain human reviews, finalize grouping and external-use decisions, generate approved splits, and complete G4 handoff.
 - [ ] [Engineer 2 phased checklist](docs/engineer-2-plan.md): assist with preprocessing, accept the data handoff, then configure and run E1-E4.

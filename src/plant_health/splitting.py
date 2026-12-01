@@ -49,6 +49,21 @@ def join_related(components: Components, memberships: list[tuple[str, str]]) -> 
             first[group] = identifier
 
 
+def reviewed_group_id(group: dict[str, str], retained: bool) -> str | None:
+    identifier = group["image_id"]
+    if not retained:
+        return f"{group['source']}:group:{group['plant_group_id']}" if group["plant_group_id"] else None
+    if not group["reviewed_by"] or not group["evidence"] or group["group_status"] not in {"grouped", "singleton"}:
+        raise ValueError(f"{identifier}: retained image grouping requires grouped/singleton, reviewed_by, and evidence.")
+    if group["group_status"] == "singleton":
+        if group["plant_group_id"]:
+            raise ValueError(f"{identifier}: a reviewed singleton must leave plant_group_id blank.")
+        return f"{group['source']}:singleton:{identifier}"
+    if not group["plant_group_id"]:
+        raise ValueError(f"{identifier}: grouped images require plant_group_id.")
+    return f"{group['source']}:group:{group['plant_group_id']}"
+
+
 def permitted_splits(members: list[str], inventory: dict[str, dict[str, str]]) -> set[str]:
     sources = {inventory[identifier]["source"] for identifier in members}
     if "smartphone" in sources:
@@ -265,17 +280,9 @@ def split(args) -> None:
         identifier = key[0]
         if identifier not in inventory or group["source"] != inventory[identifier]["source"] or group["source"] == "smartphone":
             raise ValueError(f"Group row {identifier}: unknown ID, wrong source, or smartphone (use smartphone metadata).")
-        if not group["reviewed_by"] or not group["evidence"] or group["group_status"] not in {"grouped", "singleton"}:
-            raise ValueError(f"{identifier}: grouping requires grouped/singleton, reviewed_by, and evidence.")
-        if group["group_status"] == "singleton":
-            if group["plant_group_id"]:
-                raise ValueError(f"{identifier}: a reviewed singleton must leave plant_group_id blank.")
-            group_id = f"{group['source']}:singleton:{identifier}"
-        else:
-            if not group["plant_group_id"]:
-                raise ValueError(f"{identifier}: grouped images require plant_group_id.")
-            group_id = f"{group['source']}:group:{group['plant_group_id']}"
-        memberships.append((identifier, group_id))
+        group_id = reviewed_group_id(group, identifier in selected)
+        if group_id is not None:
+            memberships.append((identifier, group_id))
         if identifier in selected:
             selected[identifier]["plant_group_id"] = group_id
     for identifier, row in selected.items():

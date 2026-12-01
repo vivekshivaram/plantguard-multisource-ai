@@ -58,7 +58,7 @@ def run(
 
     required = {
         "image_id", "source", "original_path", "standard_label",
-        "project_split", "sha256",
+        "project_split", "sha256", "label_status",
     }
     with manifest.open("r", encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
@@ -82,6 +82,8 @@ def run(
             raise ValueError(f"Malformed CSV row {row_number}: column count does not match header")
         if any(not row[field].strip() for field in required):
             raise ValueError(f"Required field is empty in manifest row {row_number}")
+        if row["label_status"] != "approved" or row.get("eligibility", "approved") != "approved":
+            raise ValueError(f"Manifest row {row_number} is not approved; release candidates cannot enter production preprocessing")
         image_id = row["image_id"]
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}", image_id):
             raise ValueError(f"Unsafe image_id in row {row_number}: {image_id!r}")

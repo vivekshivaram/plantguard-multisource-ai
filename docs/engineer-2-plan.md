@@ -1,6 +1,6 @@
 # Engineer 2: Preprocessing and Model Development
 
-**Owner:** Engineer 2. **Current scope:** limited preprocessing assistance to Engineer 1, implemented and verified with temporary synthetic images. **Later scope:** training E1-E4 after the approved data handoff. Code and operational deliverables are tracked separately; real-data processing and training remain pending.
+**Owner:** Engineer 2. **Current scope:** limited preprocessing and pre-training preparation. Gated loaders/model setup and the real 3,038-image candidate audit are implemented; synthetic architecture forward checks succeeded on CUDA. **Later scope:** production preprocessing and E1-E4 training after actual approval. No optimization, pretrained-weight download, or model evaluation has run.
 
 ## Phase 1: Preprocessing Assistance (A6)
 
@@ -13,6 +13,8 @@
 - [x] Keep implemented transforms deterministic; defer stochastic augmentation to training.
 - [x] Reject nonpublic inputs, including PlantWild v2 website candidates, in this development pipeline; defer authorized external evaluation processing to the frozen workflow. Original smartphone collection is no longer required.
 - [x] Record implementation verification separately from actual preprocessing execution. No test files or CI test jobs added.
+- [x] Reject review-only candidate manifests before production preprocessing writes outputs; preserve the distinction between provisional split intent and approved labels.
+- [x] Implement public train/validation manifest loaders with source-content verification, EXIF/RGB/224-padding, ImageNet normalization, reproducible worker seeds, and train-only augmentation/loss weights. The factory requires actual G4 acceptance before production batches.
 
 **Deliverables:** preprocessing implementation, processed-image manifest interface, `preprocessing_config.json`. **Acceptance:** the schema boundary and documented recipe have been checked with the CLI; this does not assert that real data has been processed.
 
@@ -31,12 +33,15 @@
 
 **Inputs:** G4-accepted public data, preprocessing configuration, shared class vocabulary, official ImageNet-pretrained weight references.
 
-- [ ] Specify EfficientNet-B0 and MobileNetV3-Small weight versions, architecture configuration, optimization, stopping rules, random seed, and available compute.
-- [ ] Confirm the recorded resize and normalization recipe is compatible with the selected official weight versions.
-- [ ] Define training-only rotation, cropping, lighting, blur, and background variation; document valid label-preserving ranges.
+- [x] Propose explicit EfficientNet-B0 and MobileNetV3-Small ImageNet weight enums, AdamW settings, warmup/maximum epochs, early stopping, seed, batch size, and compute in [configs/pretraining.json](../configs/pretraining.json). These are not G5-approved or executed training settings.
+- [x] Record weight recipe compatibility: ImageNet normalization matches; project LANCZOS centered padding differs from official resize/center-crop and requires explicit G5 acceptance.
+- [x] Implement proposed training-only flip, rotation, lighting/color, and blur ranges; validation is deterministic. Cropping/background replacement and demonstrated robustness are not claimed.
+- [x] Verify both randomly initialized architectures produce finite `(2, 3)` logits on synthetic tensors using RTX PRO 2000 Blackwell; no dataset predictions or pretrained downloads.
+- [x] Audit all 3,038 candidate originals with 18 processes and write candidate class order, source/class counts, experiment-specific train-only class weights, and E1-E4 proposals under `reports/pretraining/`.
 - [ ] Use compatible held-out public partitions and the same retained label space for comparisons. Record any source/class support differences.
 - [ ] Define model-selection and any threshold criteria using validation data only; never use public-test or external website results to tune.
 - [ ] Approve architecture, augmentation, seed, and stopping rules at G5; stop if approved data or mappings are missing.
+- [ ] Resolve the source-support blocker before E2-E4: only 2 PlantDoc training images survive conservative grouping, with missing class/source support. Generated proposals mark this as insufficient rather than silently running a misleading comparison.
 
 **Deliverables:** approved experiment configurations and G5 record. **Acceptance:** every experiment can be traced to fixed input versions, pretrained weights, and selection rules.
 

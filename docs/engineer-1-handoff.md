@@ -2,6 +2,44 @@
 
 **Date:** 2026-12-01 · **Owner:** Engineer 1 · **Status:** Pending team review and approvals (G1-G3).
 
+## Current Automated Candidate and Activation
+
+The recommended activation path is now the checksum-bound candidate workflow:
+
+```powershell
+python scripts/prepare_data_handoff.py --collect-references
+python scripts/finalize_data_handoff.py
+python scripts/prepare_pretraining.py --workers 18
+```
+
+Default finalization is readiness-only and writes no approval or release. The
+candidate report and review inputs are under `data/manifests/handoff_candidate/`;
+pre-training evidence is under `reports/pretraining/`. All 3,038 candidate originals
+were rehashed and decoded, with provisional partitions of 2,055 train, 414
+validation, and 569 public test; no detected component crossing or original-source
+boundary violation. Labels remain proposals. Production preprocessing and loaders
+reject unapproved candidates.
+
+Candidate classes are apple scab, grape black rot, and tomato two-spotted spider
+mites. Missing PlantVillage groups are excluded, not treated as singletons.
+PlantDoc missing groups form conservative complete source-class cohorts, not
+invented biological leaf IDs. Only two PlantDoc training images remain; E2-E4
+source-comparison proposals are marked insufficient. This stricter 3,038-image
+scope is distinct from the original 42,941 conflict-only candidates.
+
+Official source papers/reference pages and citation/checksum records are retained
+under `reports/source_references/`; see the [license dossier](source-license-review.md).
+No human reviewer was available, so G1-G4 remain pending. A real named reviewer
+must explicitly accept intended noncommercial use, license uncertainties, inherited
+source labels, and conservative exclusions/grouping before running finalization
+with `--execute`. See the exact command in the [README](../README.md#engineer-1-candidate-handoff-and-engineer-2-preparation).
+
+Execution creates approved input snapshots and G1-G3 bindings, then invokes the
+official split validator under `data/manifests/release_v1/`. Its G4 acceptance
+record remains pending for Engineer 1 integrity review and Engineer 2 acceptance.
+The older manual workflow below remains available but must not be mixed with a
+different candidate's hashes or silently substituted for this versioned release.
+
 ## Completed Tasks
 
 ### Pipeline Implementation (Phases 1-4)
@@ -160,7 +198,7 @@ Get-FileHash data/manifests/splits/train.csv -Algorithm SHA256
 
 ### Quality Decisions and Exclusion (`G3` partial)
 - **Decision values:** "keep" or "exclude" only
-- **Reviewer requirement:** Every image requires `reviewed_by` name
+- **Reviewer requirement:** Every final quality disposition requires `reviewed_by`; every retained image needs reviewed grouping. Excluded images need no invented grouping sign-off, but known links remain transitive constraints.
 - **Duplicate-group consistency:** Individual exclusions are allowed with evidence. All retained connected members must occupy the same split.
 - **Quality-flag semantics:** Flags are observations (blur, darkness, etc.); flags alone do not trigger exclusion without explicit human decision
 - **Readable validation:** Unreadable/corrupt images cannot be retained; the pipeline rejects them until explicitly excluded, rather than silently deleting or excluding them.
@@ -225,4 +263,4 @@ A: No. Missing group_id requires explicit human review (checked evidence field).
 | G4 (split integrity) | Pending | Split command ready; blocked until G1-G3 approved | Engineer 1 (after reviews) → Engineer 2 |
 | G5+ | Blocked | Requires G4 and Engineer 2 acceptance | Engineer 2 (downstream) |
 
-**Engineer 1 notes:** Code is complete and tested on synthetic data. Operational readiness awaits team approval of G1-G3 decisions. Split execution is deterministic and reproducible once reviews are approved.
+**Engineer 1 notes:** Candidate preparation and real original-file audits are executed; release activation tooling is implemented and readiness-checked. No G1-G4 signature was fabricated. Official release execution remains pending actual G1-G3 approval and subsequent G4 acceptance. Engineer 2's proposed settings, loaders/model setup, and synthetic CUDA forward checks are prepared, not trained-model results.

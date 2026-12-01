@@ -11,6 +11,7 @@ dependencies = ["Pillow>=9", "numpy>=1.24", "scipy>=1.10"]
 
 [project.optional-dependencies]
 download = ["truststore>=0.9"]
+training = ["torch==2.11.0", "torchvision==0.26.0"]
 
 [project.scripts]
 plant-health = "plant_health.__main__:main"
