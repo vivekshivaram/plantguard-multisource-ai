@@ -11,7 +11,7 @@
 - [x] Preserve originals and carry manifest identity/provenance forward with SHA256 verification.
 - [x] Record ImageNet normalization information for later tensor processing; do not bake normalization into saved pixels.
 - [x] Keep implemented transforms deterministic; defer stochastic augmentation to training.
-- [x] Reject smartphone inputs in this development pipeline; defer authorized holdout processing to the frozen evaluation workflow.
+- [x] Reject nonpublic inputs, including PlantWild v2 website candidates, in this development pipeline; defer authorized external evaluation processing to the frozen workflow. Original smartphone collection is no longer required.
 - [x] Record implementation verification separately from actual preprocessing execution. No test files or CI test jobs added.
 
 **Deliverables:** preprocessing implementation, processed-image manifest interface, `preprocessing_config.json`. **Acceptance:** the schema boundary and documented recipe have been checked with the CLI; this does not assert that real data has been processed.
@@ -35,7 +35,7 @@
 - [ ] Confirm the recorded resize and normalization recipe is compatible with the selected official weight versions.
 - [ ] Define training-only rotation, cropping, lighting, blur, and background variation; document valid label-preserving ranges.
 - [ ] Use compatible held-out public partitions and the same retained label space for comparisons. Record any source/class support differences.
-- [ ] Define model-selection and any threshold criteria using validation data only; never use public-test or smartphone results to tune.
+- [ ] Define model-selection and any threshold criteria using validation data only; never use public-test or external website results to tune.
 - [ ] Approve architecture, augmentation, seed, and stopping rules at G5; stop if approved data or mappings are missing.
 
 **Deliverables:** approved experiment configurations and G5 record. **Acceptance:** every experiment can be traced to fixed input versions, pretrained weights, and selection rules.
@@ -58,8 +58,8 @@
 **Inputs:** validation-based selection record, frozen checkpoint, class order, deterministic preprocessing and prediction/threshold settings.
 
 - [ ] Deliver frozen E1-E4 artifacts to [Engineer 3](engineer-3-plan.md) for public evaluation without using public-test findings to retune the reported models.
-- [ ] Record the selected model and thresholds before smartphone access; obtain the team's G6 release authorization.
+- [ ] Record the selected model and thresholds before external evaluation access; obtain the team's G6 release authorization.
 - [ ] Supply artifact identifiers/checksums, class ordering, preprocessing/normalization, inference configuration, and limitations for E5.
-- [ ] Keep the smartphone holdout outside all training, selection, threshold, and augmentation decisions. Any later development needs a new independent evaluation design.
+- [ ] Keep the PlantWild v2 external set outside training, selection, threshold, and augmentation decisions. Use only a reviewed E5 release, never the entire candidate CSV, which includes quarantines. Any later development needs a new evaluation design; no detected match does not establish provenance independence.
 
 **Deliverables:** signed freeze record and accepted evaluation handoff. **Acceptance:** Engineer 3 can reproduce inference from fixed artifacts; G6 authorizes one-time E5, and G7 remains pending actual result review.

@@ -1,5 +1,7 @@
 """Read-only quality flags and indexed exact/near-duplicate components."""
 
+import os
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -116,21 +118,40 @@ def inspect_image(path: Path) -> dict[str, str]:
     return result
 
 
-def quality(root: Path, inventory_path: Path, output: Path, duplicates_path: Path, radius: int) -> None:
+def inspect_record(task: tuple[Path, dict[str, str]]) -> dict[str, str]:
+    root, row = task
+    path = resolve(root, row["original_path"])
+    relative(root, path)
+    if not path.is_relative_to((root / "data/raw").resolve()):
+        raise ValueError(f"Image must be under data/raw: {path}")
+    if sha256(path) != row["sha256"]:
+        raise ValueError(f"Raw image changed since inventory: {row['image_id']}; rebuild inventory.")
+    return inspect_image(path)
+
+
+def quality(root: Path, inventory_path: Path, output: Path, duplicates_path: Path, radius: int,
+            workers: int = 18) -> None:
     rows = read_csv(inventory_path, MANIFEST_FIELDS)
     unique_rows(rows, ("image_id",), "inventory")
     if not rows:
         raise ValueError("Inventory is empty.")
     if not 0 <= radius <= 16:
         raise ValueError("pHash distance must be between 0 and 16.")
-    for row in rows:
-        path = resolve(root, row["original_path"])
-        relative(root, path)
-        if not path.is_relative_to((root / "data/raw").resolve()):
-            raise ValueError(f"Image must be under data/raw: {path}")
-        if sha256(path) != row["sha256"]:
-            raise ValueError(f"Raw image changed since inventory: {row['image_id']}; rebuild inventory.")
-        row.update(inspect_image(path))
+    if workers < 1:
+        raise ValueError("Workers must be a positive integer.")
+    workers = min(workers, os.cpu_count() or 1, len(rows), 61)
+    print(f"Inspecting {len(rows):,} images with {workers} worker processes...", flush=True)
+    tasks = ((root, row) for row in rows)
+    if workers == 1:
+        for row, result in zip(rows, map(inspect_record, tasks)):
+            row.update(result)
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            for completed, (row, result) in enumerate(zip(rows, pool.map(inspect_record, tasks, chunksize=32)), 1):
+                row.update(result)
+                if completed % 2000 == 0 or completed == len(rows):
+                    print(f"Inspected {completed:,}/{len(rows):,} images", flush=True)
+    print("Building deterministic duplicate groups...", flush=True)
     components = duplicate_components(rows, radius)
     lookup = {row["image_id"]: row for row in rows}
     memberships = []

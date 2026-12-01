@@ -9,7 +9,7 @@
 - [ ] Accept input versions, provenance, labels, grouping audit, class support, checkpoint identifiers, and deterministic preprocessing.
 - [ ] Define accuracy, macro F1-score, balanced accuracy, per-class precision/recall, confusion matrices, and source-specific reporting with explicit denominators and undefined-metric handling.
 - [ ] Confirm evaluation outputs retain image IDs, true labels, predictions, scores, source, and model/manifest versions for traceability.
-- [ ] Keep smartphone images and outputs sealed; preparation is not G6 authorization.
+- [ ] Keep external website images and outputs out of model development; preparation and overlap auditing are not G6 authorization. Website data replaces mandatory original smartphone collection.
 
 **Deliverables:** evaluation specification and accepted handoff. **Acceptance:** missing artifacts or approvals block execution rather than producing assumed results. No tests or CI test jobs are requested.
 
@@ -24,21 +24,23 @@
 
 **Deliverables:** `metrics.csv`, prediction artifacts, confusion matrices, public error gallery. **Acceptance:** values reconcile with real prediction records and declared metric definitions; missing outputs remain `MISSING`.
 
-## Phase 3: Independent Smartphone Evaluation (E5, G6)
+## Phase 3: External Website Evaluation (E5, G6)
 
-**Inputs:** team-authorized G6 record, validation-selected frozen model and thresholds, protected `test_smartphone.csv`, approved collection labels.
+**Inputs:** team-authorized G6 record, validation-selected frozen model and thresholds, reviewed release from `data/manifests/external/test_external_candidates.csv`, approved labels and license/use decision. Current preparation acquired 300 PlantWild v2 originals and quarantined 32 overlaps; 268 are candidates, not an approved E5 release. The candidate CSV intentionally includes quarantines; never evaluate it unfiltered.
 
-- [ ] Confirm that the model, thresholds, class ordering, and preprocessing were fixed before holdout release and that no smartphone data informed development.
-- [ ] Run **E5: frozen best model on the final smartphone test**, as a one-time independent evaluation.
-- [ ] Record holdout access, artifact versions, execution details, counts, failures, and actual smartphone metrics separately from public-source results.
-- [ ] Disclose class imbalance, small sample size, uncertain/excluded labels, collection bias, and domain shift; do not overstate generalization.
-- [ ] Document any interrupted execution and its disposition. Do not repeatedly evaluate or tune against this holdout; later development requires a new independent evaluation design.
+- [ ] Confirm the model, thresholds, class ordering, and preprocessing were fixed before evaluation release and that no external results informed development.
+- [ ] Require label/license approval, exclude every quarantine, retain only model-supported approved classes, preserve source identities, and checksum the reviewed E5 release. Respect CC BY-NC-ND 4.0 and record authorized use.
+- [ ] Implement the separately authorized deterministic evaluation path; the public preprocessing command rejects PlantWild v2 sources. Do not repurpose the legacy smartphone manifest name.
+- [ ] Run **E5: frozen best model on the final website-sourced set** once, without tuning.
+- [ ] Record access, artifact versions, execution details, counts, failures, and actual external metrics separately from public-source results.
+- [ ] Disclose class imbalance, six-disease-only coverage with no healthy class, uncertain/excluded labels, web-source selection bias, possible undetected overlap, and domain shift. SHA/pHash screening does not prove independent provenance.
+- [ ] Document interrupted execution and its disposition. Do not repeatedly evaluate or tune against this set; later development requires a new evaluation design.
 
-**Deliverables:** protected E5 predictions, smartphone metrics/confusion matrix, access and execution record. **Acceptance:** the team can verify G6 preceded access and E5 was not a model-selection loop.
+**Deliverables:** reviewed E5 manifest, real external predictions, metrics/confusion matrix, access/execution record, and provenance/coverage limitations. **Acceptance:** the team can verify G6 preceded model evaluation, quarantines were excluded, and E5 was not a model-selection loop. No metrics currently exist.
 
 ## Phase 4: Explainability Review (A9)
 
-**Inputs:** selected frozen model and actual correct, incorrect, and uncertain predictions; smartphone examples only after G6/E5.
+**Inputs:** selected frozen model and actual correct, incorrect, and uncertain predictions; external website examples only after G6/E5.
 
 - [ ] Generate Grad-CAM examples for correct, incorrect, and uncertain predictions.
 - [ ] Flag attention concentrated on backgrounds rather than leaf symptoms and record reviewer observations.

@@ -41,6 +41,7 @@ def build_parser() -> argparse.ArgumentParser:
     quality.add_argument("--output", type=Path, default=Path("data/manifests/quality_report.csv"))
     quality.add_argument("--duplicates", type=Path, default=Path("data/manifests/duplicate_groups.csv"))
     quality.add_argument("--phash-distance", type=int, default=6, help="64-bit Hamming threshold, 0-16; flags only")
+    quality.add_argument("--workers", type=int, default=18, help="Image worker processes (default 18, capped at available CPUs); use 1 for serial")
     split = commands.add_parser("split", help="Require G1/G2/G3 and allocate reviewed connected groups")
     for name, default in {
         "registry": "data/manifests/dataset_registry.csv", "inventory": "data/manifests/image_inventory.csv",

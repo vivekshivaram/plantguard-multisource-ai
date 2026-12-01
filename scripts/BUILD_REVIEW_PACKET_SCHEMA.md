@@ -18,7 +18,7 @@ The script reads outputs from previous pipeline stages:
 | `data/raw/plantvillage/provenance/leaf_grouping/leaf-map.json` | provenance | plant/leaf grouping keys and labels |
 
 ## Output Files
-All written to `data/manifests/review/` (created if absent). **Existing files are NEVER overwritten; preservation is reported.**
+All written to `data/manifests/review/` (created if absent). Human-editable CSVs and approval JSON are preserved on rerun. Generated summary, boundary audit, and handoff instructions refresh.
 
 ### mapping_review.csv
 Copy of label mapping proposals for human review and decision.
@@ -53,13 +53,13 @@ Plant/leaf grouping status per image, using PlantVillage leaf-map where availabl
 |-------|------|-------|
 | image_id | string | 24-character SHA256 prefix |
 | source | string | Dataset source |
-| plant_group_id | string | Leaf-map key (PlantVillage only) or blank |
+| plant_group_id | string | Full publisher class:::leaf identifier (PlantVillage only) or blank |
 | group_status | string | "grouped" (PV with match) or "review" (requires decision) |
 | reviewed_by | string | **Blank for human reviewer** |
 | evidence | string | Matching method or why metadata unavailable |
 
 **Source-Specific Behavior:**
-- **PlantVillage:** Uses leaf-map.json keys; "grouped" only for confirmed matches; no invented group IDs
+- **PlantVillage:** Uses exact publisher filename-key normalization and class-specific metadata matching, retaining the full class:::leaf identifier. A proposed group still needs a reviewer. Missing or ambiguous matches remain review-only; no fallback group IDs are invented.
 - **PlantDoc:** Always "review"; metadata not available from source
 - **Smartphone:** Always "review"; separate collection tracking required
 
@@ -108,8 +108,8 @@ Approval gate structure with pending status and input hashes for integrity track
 ```
 
 **Human Action:** After completing all reviews and updates:
-1. Recompute input hashes: `python -c "from plant_health.common import sha256; from pathlib import Path; print(sha256(Path('data/templates/approved_mappings.csv')))"`
-2. Update `input_sha256` values in approvals.json
+1. Rerun the builder after review edits to refresh current hashes in `review_summary.json.current_input_sha256`.
+2. Update `input_sha256` values in the review packet's `approvals_proposed.json` from those current hashes.
 3. Set status to "approved" and fill reviewed_by, reviewed_at, evidence
 
 ### review_summary.json
@@ -122,18 +122,20 @@ Statistical summary of review scope and pending items.
     "plantvillage": 54305,
     "plantdoc": 2578
   },
-  "by_label": {
-    "Apple___Apple_scab": 1234,
-    ...
-  },
-  "quality_flagged": 1234,
-  "duplicate_groups": 456,
-  "review_status": "All decisions pending Engineer 1 review"
+  "quality_flagged": 3222,
+  "duplicate_groups": 1263,
+  "duplicate_memberships": 6608,
+  "boundary_conflict_components": 148,
+  "boundary_conflict_images": 13716,
+  "review_status": "Human approval gates required; no final split or G4 acceptance implied"
 }
 ```
 
 ### HANDOFF.md
 Instructions for next steps, including exact command to run after human review.
+
+### boundary_conflicts.csv
+One row per image in a connected component that cannot satisfy original source partitions. Fields: `component_id,image_id,source,source_split,original_label,original_path,reason`. Audit scope includes all images before proposed exclusions or class selection. No boundary is silently changed; the approved split performs a fresh check on retained images.
 
 ## Schema Notes
 
@@ -144,10 +146,10 @@ Instructions for next steps, including exact command to run after human review.
 Semicolon-separated flags: `blur`, `dark`, `overexposed`, `small`, `possible_crop`, `grayscale`
 - **blur:** Laplacian variance < 80
 - **dark:** Mean brightness < 35
-- **overexposed:** ≥35% pixels > 250
+- **overexposed:** More than 35% of grayscale pixels are at least 250
 - **small:** Minimum dimension < 128
 - **possible_crop:** Aspect ratio > 3:1
-- **grayscale:** Color channels ≤ 2
+- **grayscale:** Maximum RGB channel spread at most 2 in the resized color sample
 
 ### Duplicate Groups
 - **Exact:** SHA256 match (always grouped)
@@ -157,7 +159,7 @@ Semicolon-separated flags: `blur`, `dark`, `overexposed`, `small`, `possible_cro
 ### PlantVillage Leaf Grouping
 Loaded from `data/raw/plantvillage/provenance/leaf_grouping/leaf-map.json`
 - Format: `{"<leaf_key>": ["<label>:::sequence_id", ...], ...}`
-- Matching: Heuristic substring search in image path
+- Matching: Publisher filename normalization, exact metadata key lookup, and exact class-name selection; retain the complete leaf identifier
 - **Never invents IDs:** Empty if no match found
 
 ## Usage
@@ -186,13 +188,10 @@ python scripts/build_review_packet.py --help
 ## Workflow After Script Execution
 
 1. **Review each file** in `data/manifests/review/`
-2. **Copy reviewed decisions** to working templates:
-   - `mapping_review.csv` → `data/templates/approved_mappings.csv`
-   - `quality_decisions.csv` → `data/templates/quality_decisions.csv`
-   - `groups.csv` → `data/templates/groups.csv` (if new)
+2. **Keep the review files as the working copies**; the handoff split command points directly to them.
 3. **Update license approvals** in registry if needed
 4. **Recompute hashes** for each edited file
-5. **Update configs/approvals.json**:
+5. **Update the review packet's approvals_proposed.json only after actual decisions**:
    - Set each gate status to "approved"
    - Fill reviewed_by, reviewed_at, evidence
    - Update input_sha256 with current hashes
@@ -208,8 +207,7 @@ python scripts/build_review_packet.py --help
 
 ## Implementation Details
 
-- **Language:** Python 3.11+
-- **Dependencies:** plant_health package utilities (common, templates)
-- **Data Structures:** Dictionaries for O(1) lookups; UnionFind (Components) not needed for this stage
-- **Performance:** Linear scan over ~57K images; typical runtime < 1 second on modern hardware
-- **Error Handling:** Validates input file existence and CSV structure; reports preservation of existing files
+- **Runtime:** Existing system Python 3.11.5; no virtual environment or test files.
+- **Dependencies:** Installed plant_health package and its declared runtime dependencies.
+- **Data structures:** Exact-lookup dictionaries and connected components combining publisher groups with duplicate memberships.
+- **Validation:** Quality input checksums, image identity coverage, preserved review schemas, duplicate hash provenance, and publisher leaf-map checksums are checked before handoff reporting. All pending decisions remain pending.

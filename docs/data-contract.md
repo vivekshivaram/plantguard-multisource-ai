@@ -10,7 +10,7 @@ This contract describes the implemented data pipeline and the later training/eva
 | Engineer 1 / A2 | Untouched raw files | `image_inventory.csv`, `class_counts.csv` | Label/quality review; actual files enumerated |
 | Engineer 1 / A3 | Inventory and source labels | `label_mapping_proposed.csv`, `unmatched_labels.csv`, separately versioned approved mapping | Split preparation; G2 team approval |
 | Engineer 1 / A4 | Inventory and grouping evidence | `quality_report.csv`, `duplicate_groups.csv`, reviewed dispositions | Split preparation; G3 approval |
-| Engineer 1 / A5 | Approved mapping/dispositions and groups | `train.csv`, `validation.csv`, `test_public.csv`, protected `test_smartphone.csv`, split audit | Engineer 2; G4 integrity approval and acceptance |
+| Engineer 1 / A5 | Approved mapping/dispositions and groups | `train.csv`, `validation.csv`, `test_public.csv`, split audit; separate website candidate/audit files | Engineer 2; G4 public split acceptance; Engineer 3 receives external evaluation release at G6 |
 | Engineer 2 / A6 | Accepted public manifests | Processed-image manifest, derivatives, `preprocessing_config.json` | Training; counts/identities/splits reconcile |
 | Engineer 2 / A7 | G5 configuration and public train/validation | Checkpoints, histories, `experiment_registry.csv`, freeze record | Engineer 3; public evaluation and G6-controlled E5 |
 | Engineer 3 / A8-A10 | Frozen artifacts and authorized evaluation data | Actual predictions, `metrics.csv`, confusion matrices, error/Grad-CAM galleries, reviewed report | Team; G7 result approval |
@@ -22,13 +22,13 @@ Use stable, project-unique `image_id` values. Paths must resolve to the intended
 | Field | Required meaning |
 |---|---|
 | `image_id` | Stable unique project image ID |
-| `source` | `plantvillage`, `plantdoc`, or `smartphone` |
+| `source` | Public pipeline: `plantvillage` or `plantdoc`; separate external manifest: `plantwild_v2`. `smartphone` is legacy optional support, not a required collection. |
 | `original_path` | Path to untouched source image |
 | `crop_original`, `disease_original` | Components of a source label with the explicit PlantVillage `___` separator; otherwise blank pending human interpretation, with the exact folder label preserved in `original_label` |
 | `standard_label` | Human-approved shared crop-disease label; unresolved candidates cannot enter approved splits |
 | `plant_group_id` | Related leaf/plant identifier with source-scoped uniqueness and recorded grouping evidence |
 | `source_split` | Original dataset partition, when supplied; never silently overwrite |
-| `project_split` | `train`, `validation`, `test_public`, or `test_smartphone`, assigned only by approved split preparation |
+| `project_split` | Approved public splits: `train`, `validation`, `test_public`; website candidate intent: `test_external`, not final release approval. Legacy `test_smartphone` is optional and is never the website set. |
 | `width`, `height`, `channels` | Decoded image properties; unreadable files carry a failure record, not invented properties |
 | `sha256` | Exact file-content hash |
 | `phash` | Perceptual hash, with algorithm/version and comparison threshold recorded in configuration |
@@ -48,7 +48,7 @@ The versioned CSV headers under [data/templates](../data/templates) define the e
 - Mapping: `source,original_label,standard_label,label_status,reviewed_by,notes`. Decide every public source label as `approved` or `excluded`. Approved classes must occur in both public sources; generated proposals remain `review`.
 - Groups: `image_id,source,plant_group_id,group_status,reviewed_by,evidence`. Each retained public image needs `grouped` with a group identifier or an explicitly reviewed `singleton` with a blank identifier. Missing metadata is not implicit singleton approval.
 - Quality decisions: `image_id,decision,reviewed_by,reason`. Decide every inventoried image as `keep` or `exclude`; unreadable images cannot be retained.
-- Smartphone metadata: use the collection fields below, with `review_status=approved`, `label_confidence=high`, and a retained public class for every included image.
+- External website candidates: use the separate contract below; publisher labels are proposals, and quarantined rows cannot enter an E5 release. Original smartphone collection is no longer required.
 
 [configs/approvals.json](../configs/approvals.json) starts with G1-G3 pending. Each gate requires `status=approved`, a reviewer, review date, evidence reference, and matching `input_sha256` values: G1 binds `registry`, G2 binds `mappings`, and G3 binds `quality` and `decisions`. Compute hashes only after review inputs are finalized, for example with PowerShell `Get-FileHash -Algorithm SHA256`. Approval dates and rationale must reflect actual human decisions. G4 acceptance is a separate human handoff, not automatically granted by `split` or `preprocess`.
 
@@ -56,32 +56,39 @@ Split outputs live in `data/manifests/splits`, including `split_report.json`. Pr
 
 The original source `train` partition may be divided between project training and validation, but never reassigned to public evaluation. Supplied test boundaries remain fixed. Allocation requires each retained class in all three public partitions and fails when the constraints cannot be satisfied; requested ratios may be approximate at group level.
 
-## Smartphone Collection Record
+## Website Evaluation Record
 
-Each original smartphone image requires the following metadata, joined by `image_id`:
+The website sample replaces the original smartphone collection requirement. It remains separate from public inventory, source registration, splitting, and preprocessing. `scripts/download_external_evaluation.py` preserves publisher-linked PlantWild v2 evidence and its checksum-verified pinned archive, then samples unmodified originals deterministically (seed 42, 50 per proposed class). No sample identity depends on model outputs; quarantines are not backfilled.
 
-`image_id`, `file_name`, `standard_label`, `crop`, `disease`, `healthy_or_diseased`, `collector`, `capture_date`, `phone_model`, `location_type`, `plant_group_id`, `label_confidence`, `consent_source`, `notes`, `review_status`.
+Artifacts in `data/manifests/external/`:
 
-- Approve the exact shared classes at G2 before collection. Target approximately 150-300 originals, ideally 30-50 per retained class, including healthy and diseased leaves; record feasibility and coverage gaps.
-- Capture several plants/leaves and vary lighting, distance, angle, background, phone model, orientation, leaf size, and partial occlusion.
-- Preserve originals; no filters, sharpening, background removal, or social-media compression.
-- Review or exclude uncertain disease labels; do not infer approval from confidence scores or guess from appearance alone.
-- Avoid faces, house numbers, plates, GPS coordinates, and other personal information. Use pseudonymous collector identifiers; inspect metadata under authorized custody. Keep private originals protected and use approved sanitized derivatives when sharing is necessary.
-- Record who holds the sealed set and who may perform provenance/label/quality review. Such review does not authorize model-development access.
+- `test_external_candidates.csv`: all 300 sampled identities, **including quarantines**; never use the entire CSV for evaluation. Includes core manifest fields plus `archive_member`, `publisher_url`, `license_url`, `label_evidence`, `component_id`, `overlap_status`, `quarantine_reason`, and `eligibility`. `standard_label` is a proposal while `label_status=review`. `crop_original` and `disease_original` are explicit folder-name components, not independent diagnosis evidence. A blank `plant_group_id` means unknown, not singleton. `component_id` only represents detected sample duplicate relationships.
+- `overlap_matches.csv`: `external_image_id,public_image_id,match_type,distance`, including exact SHA-256 and DCT pHash matches at Hamming distance <=6 against all 56,883 public images, even excluded ones. External duplicate links propagate quarantine transitively, and incompatible proposed labels within an external component trigger quarantine.
+- `external_evaluation_report.json`: pinned revision/archive SHA-256, source-folder class proposals, sampling configuration, public-quality SHA-256, output digests, counts, and explicit pending-release/independence limitations. Reruns verify existing identities and output/original checksums; edited artifacts fail rather than being overwritten.
+
+Current outcome: 32 quarantined images, 268 candidates with no detected public match; six disease classes and no healthy class. This screening does not prove independent web provenance or verified diagnoses. The publisher declares **CC BY-NC-ND 4.0**; obtain an explicit use/attribution decision, retain unmodified originals, and do not assume commercial-use or adaptation-redistribution rights.
+
+A future reviewed, checksummed E5 release must exclude `overlap_status=quarantine`, require approved class mappings and use rights, retain only the model's supported approved classes, record reviewer/date and remaining quality/grouping/coverage limitations, and bind to the frozen checkpoint/preprocessing configuration before G6-authorized execution. No E5 release or model metrics currently exist. Keep candidates outside all development; the public preprocessing CLI rejects their source. Legacy smartphone metadata/output support is backward-compatible only, not a substitute name for website data.
+
+## Authorized Conflict Resolution
+
+`scripts/resolve_data_conflicts.py` applies `holdout_first_v1` to the complete transitive public leaf/duplicate graph without moving source partitions or modifying raw files or existing reviews. It preserves preexisting exclusions, excludes development members where a component contains original test images, and quarantines retained components containing incompatible proposed canonical labels rather than choosing a diagnosis. Missing grouping evidence remains unresolved.
+
+Outputs under `data/manifests/resolution/` are the full-image `resolution.csv`, generated `quality_decisions_resolved.csv`, and checksummed `resolution_report.json`. Actual results: 148 original boundary-conflict components resolved; 13,942 quarantined images; 42,941 retained candidates; zero retained boundary/proposed-label conflicts. Automated exclusions identify `automated:holdout_first_v1`, not a human approver. Human G1-G4 approvals are unchanged. Preserve these generated artifacts; finalize reviewed decisions in a separately versioned copy and bind G3 to that exact file, not stale original-review hashes.
 
 ## Split and Holdout Invariants
 
 - Preserve PlantVillage leaf grouping metadata or documented group-aware 80/20 boundaries. Missing reliable grouping is a blocker to a leakage-free claim; do not treat every image as independent by default.
 - Retain PlantDoc's original train/test provenance. Document partition policy and resolve source-split/group conflicts explicitly; never silently move original test images into training.
 - Combine related leaf/plant and approved exact/near-duplicate links transitively across sources. No connected group may cross project partitions. Review perceptual matches before treating them as confirmed duplicates.
-- Keep smartphone images entirely in `test_smartphone`. Public/smartphone overlap must be resolved and recorded before claiming independent evaluation.
+- Keep website candidates entirely outside public split inputs and development. Quarantine detected public/external overlaps, preserve exclusions and source evidence, and disclose that no detected match does not establish independence. Legacy smartphone inputs, if ever separately authorized, still belong only in `test_smartphone`.
 - Record seed, ratios, algorithm/configuration, dataset/mapping/grouping versions, per-source/class counts, exclusions, and isolation evidence. G4 requires Engineer 1 approval and Engineer 2 acceptance of actual outputs.
-- Keep public test data out of model/threshold selection. Smartphone data must also stay out of training, validation, augmentation decisions, and all tuning.
-- G6 requires a frozen model, thresholds, class ordering, and deterministic preprocessing before holdout release. E5 is a one-time independent evaluation, not a repeated development benchmark.
+- Keep public test data and external website data out of model/threshold selection, augmentation decisions, and all tuning.
+- G6 requires a frozen model, thresholds, class ordering, and deterministic preprocessing before evaluation release. E5 is a one-time separate-source evaluation, not a repeated development benchmark or a proven independence claim.
 
 ## Derivatives and Run Evidence
 
-Implemented preprocessing preserves every input column and adds `processed_path` and `size`. It writes a `preprocessing_config.json` alongside the derivatives, verifies source SHA256 values, and aborts on errors rather than silently dropping records. A write failure may leave partial outputs; retain the failure evidence and choose clean destinations before retrying. Outputs are 224 x 224 RGB PNGs with centered padding and preserved aspect ratio. ImageNet normalization is recorded for later tensor processing, not applied to the saved pixels. Stochastic augmentation remains training-only future work. No transformation may overwrite originals. Smartphone preprocessing is rejected until a separate frozen evaluation workflow is implemented.
+Implemented preprocessing preserves every input column and adds `processed_path` and `size`. It writes a `preprocessing_config.json` alongside the derivatives, verifies source SHA256 values, and aborts on errors rather than silently dropping records. A write failure may leave partial outputs; retain the failure evidence and choose clean destinations before retrying. Outputs are 224 x 224 RGB PNGs with centered padding and preserved aspect ratio. ImageNet normalization is recorded for later tensor processing, not applied to the saved pixels. Stochastic augmentation remains training-only future work. No transformation may overwrite originals. Nonpublic sources, including PlantWild v2, are rejected until a separate authorized frozen evaluation workflow is implemented.
 
 Each experiment records its ID, source selection, dataset/manifest version, seed, hyperparameters, architecture/weight version, preprocessing/augmentation configuration, stopping rules, execution time, checkpoint, and history. Evaluation retains prediction-level evidence and reports accuracy, macro F1, balanced accuracy, per-class precision/recall, class support, confusion matrices, and separate source results. Define handling for unsupported classes and undefined metrics; use `MISSING` for unavailable results, never synthetic substitutes.
 

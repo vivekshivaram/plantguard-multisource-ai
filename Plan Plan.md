@@ -1,6 +1,6 @@
 # Plant Health Screening: Master Delivery Plan
 
-**Purpose:** Combine controlled and real-world plant-leaf images, train robust classifiers, and evaluate the final model on an independent smartphone dataset.
+**Purpose:** Combine controlled and real-world plant-leaf images, train robust classifiers, and evaluate the frozen final model on a separate website-sourced dataset. Original smartphone photography is no longer required; website provenance independence is not assumed.
 
 **Current priority:** operational completion of Engineer 1's data pipeline. The pipeline and Engineer 2's limited preprocessing assistance are implemented and validated with temporary synthetic data. Training follows an accepted real-data handoff. Engineer 3's evaluation, explainability, and reporting are pending. Code completion does not establish dataset acquisition, license verification, human approvals, real-data split execution, training, or measured results.
 
@@ -8,8 +8,8 @@ Use the existing system Python 3.11.5 without a virtual environment. This setup 
 
 ## 1. Scope and Success Criteria
 
-- **Primary task:** Classify crop-disease combinations using PlantVillage and Cropped PlantDoc, then test on team-collected smartphone images.
-- **Research question:** Does combined-source training improve performance on unseen real-world smartphone images compared with PlantVillage-only training?
+- **Primary task:** Classify crop-disease combinations using PlantVillage and Cropped PlantDoc, then evaluate on reviewed PlantWild v2 website images outside training.
+- **Research question:** Does combined-source training improve performance on a separately sourced, overlap-screened website evaluation set compared with PlantVillage-only training? Report shared-web-source and class-coverage limitations.
 - **Primary metrics:** Macro F1-score, balanced accuracy, per-class recall, confusion matrix, and source-specific performance.
 - **Guardrail:** This is professional screening support, not an agricultural diagnosis service. Predictions require qualified review before operational decisions.
 
@@ -23,7 +23,7 @@ Published counts below describe the source datasets, not verified local inventor
 | PlantVillage leaf grouping/splits | Required | Download `leaf_grouping` metadata or use the provided group-aware 80/20 split. | [PlantVillage on Hugging Face](https://huggingface.co/datasets/mohanty/PlantVillage) | Prevent related views of the same leaf from crossing splits |
 | Cropped PlantDoc classification dataset | Required | Download train/test image folders, README, and license. Contains 2,598 samples across 13 plant species and up to 17 disease classes. | [PlantDoc classification dataset](https://github.com/pratikkayal/PlantDoc-Dataset) | Real-world backgrounds and cross-source training |
 | PlantDoc detection annotations | Optional | Download `TRAIN`, `TEST`, `train_labels.csv`, and `test_labels.csv`. | [PlantDoc object-detection dataset](https://github.com/pratikkayal/PlantDoc-Object-Detection-Dataset) | Optional leaf localization or cropping experiment |
-| Team smartphone images | Required | Collect approximately 150-300 original images, ideally 30-50 per retained class. Include healthy and diseased leaves. | Team collection | Independent final test set |
+| Website evaluation images | Required | Fixed sample of 300 unmodified PlantWild v2 images across six proposed disease classes; 32 overlap quarantines, 268 candidates pending label/license review. No healthy classes included. | [Publisher-linked PlantWild](https://tqwei05.github.io/PlantWild/) / [official archive](https://huggingface.co/datasets/uqtwei2/PlantWild) | Separate final evaluation; never training or tuning |
 | Dataset papers and licenses | Required | Save each dataset's README, license, paper, and citation information. | Dataset sources above | Reproducibility, attribution, and legal use |
 | Pretrained model weights | Required | Official ImageNet-pretrained EfficientNet-B0 and MobileNetV3-Small weights. | PyTorch `torchvision` or TensorFlow/Keras official packages | Transfer-learning initialization |
 
@@ -35,7 +35,7 @@ Published counts below describe the source datasets, not verified local inventor
 | [Engineer 2](docs/engineer-2-plan.md) | A6 preprocessing assistance now; A5 split acceptance and A7 training later | Accepted derivatives, G5 configuration, E1-E4 artifacts, frozen model/thresholds for G6 |
 | [Engineer 3](docs/engineer-3-plan.md) | A8 evaluation, A9 explainability, A10 reporting; pending | Actual per-source/class results, one-time E5, error/Grad-CAM review, G7-approved report |
 
-Each checklist specifies phases, owners, inputs, deliverables, dependencies, and acceptance. The [data contract](docs/data-contract.md) describes implemented schemas, smartphone metadata, A1-A10 artifacts, and approval evidence. The [README](README.md) defines the repository layout and verified command workflow.
+Each checklist specifies phases, owners, inputs, deliverables, dependencies, and acceptance. The [data contract](docs/data-contract.md) describes public schemas, the separate external candidate manifest, A1-A10 artifacts, and approval evidence. The [README](README.md) defines the repository layout and verified command workflow.
 
 ## 4. Scientific and Operational Controls
 
@@ -43,9 +43,10 @@ Each checklist specifies phases, owners, inputs, deliverables, dependencies, and
 - Review ambiguous/source-specific labels and all proposed quality exclusions. Detect corruption, SHA-256 duplicates, perceptual near duplicates, blur, darkness, overexposure, small images, and heavy cropping; flags alone are not removal decisions.
 - Use source-aware and group-aware splits. Keep related leaves/plants and transitive exact/approved near-duplicate groups together across sources. Preserve PlantVillage grouping evidence; resolve missing groups and source-split conflicts before claiming leakage isolation.
 - Keep public test data outside model/threshold selection. Compare E1-E4 on compatible partitions and the approved shared class vocabulary; report source/class support differences.
-- Collect smartphone images only after G2: several plants/leaves, with varied lighting, distance, angle, background, phone model, orientation, leaf size, and occlusion. Record `plant_group_id` and every required field in the data contract.
-- Preserve smartphone originals without filters, sharpening, background removal, or social-media compression. Review/exclude uncertain disease labels instead of guessing. Avoid faces, house numbers, plates, GPS, and personal information; protect collector identities and metadata.
-- Keep smartphone images as an independent sealed holdout, entirely outside training, validation, model selection, threshold tuning, and augmentation decisions. Resolve public/smartphone duplicate contamination before claiming independence.
+- Use a pinned publisher-linked website archive with recorded revision, license, source folders, sample seed, and original content hashes. The PlantWild v2 sample is fixed at 50 images per proposed class; quarantine without backfilling to avoid outcome-based selection.
+- Preserve website originals; review labels and use rights explicitly. PlantWild declares CC BY-NC-ND 4.0, not commercial-use permission. Do not equate publisher folder labels with verified diagnoses; inspect privacy and third-party rights before sharing.
+- Keep external candidates outside training, validation, model selection, threshold tuning, and augmentation decisions. Screen against all public images and quarantine transitive overlap; no detected SHA/pHash match does not prove independence. E5 remains sealed against model-development access until G6.
+- Authorized `holdout_first_v1` conflict resolution has quarantined 13,942 public images, retaining 42,941 candidates with no retained boundary/proposed-label conflicts. Preserve the audit; approvals and missing leaf/group evidence are still pending.
 - Create 224 x 224 derivatives without overwriting originals, preserve aspect ratio where practical, and record normalization. Rotation, cropping, lighting, blur, and background augmentation are training-only; holdout transforms are frozen and deterministic.
 - Record seeds, dataset/manifest versions, hyperparameters, architecture/weight configuration, stopping rules, execution time, checkpoints, and histories. Stop if required data or approved mappings are missing.
 - Report accuracy, macro F1-score, balanced accuracy, per-class precision/recall, class support, confusion matrices, and separate source performance. Inspect frequent confusions and high-confidence errors; do not report only overall accuracy.
@@ -57,7 +58,7 @@ Each checklist specifies phases, owners, inputs, deliverables, dependencies, and
 |---|---|
 | G1 - Data license | Engineer 1 confirms source, license, and attribution requirements. |
 | G2 - Shared class list | Team approves exact crop-disease mappings and exclusions. |
-| G3 - Quality exclusions | Engineer 1 reviews every proposed removal. Agents only flag images. |
+| G3 - Quality exclusions | Authorized conflict policy records auditable automated quarantines; Engineer 1 reviews final quality/grouping decisions. Automation does not grant human approval. |
 | G4 - Split integrity | Engineer 1 verifies duplicate/group isolation; Engineer 2 accepts the manifests. |
 | G5 - Training configuration | Engineer 2 approves architecture, official weights, augmentation, seed, selection criteria, and stopping rules. |
 | G6 - Final test | Team authorizes holdout release only after model, thresholds, and preprocessing are frozen; Engineer 3 executes one-time E5. |
@@ -71,9 +72,9 @@ Each checklist specifies phases, owners, inputs, deliverables, dependencies, and
 | E2 | PlantVillage + PlantDoc | EfficientNet-B0 | Measure the benefit of source diversity |
 | E3 | Combined data with augmentation | EfficientNet-B0 | Improve robustness to lighting, cropping, blur, and backgrounds |
 | E4 | Combined data with augmentation | MobileNetV3-Small | Evaluate a smaller deployable model |
-| E5 | Frozen best model | Final smartphone test | One-time independent evaluation |
+| E5 | Frozen best model | Reviewed website-sourced external set | One-time separate-source evaluation; independence limitations disclosed |
 
-E5 performs no training. Select the best model and thresholds using validation evidence, not public-test or smartphone results. Public evaluation and error review describe frozen models, not a tuning loop. Later development after E5 requires a new independent evaluation design.
+E5 performs no training. Select the best model and thresholds using validation evidence, not public-test or external results. Public evaluation and error review describe frozen models, not a tuning loop. Later development after E5 requires a new evaluation design. Legacy smartphone schemas/output names remain backward-compatible only, not a collection requirement or the external set's identity.
 
 ## 7. Target Execution Schedule
 
@@ -83,7 +84,7 @@ This two-week sequence is a planning target, not evidence of completion. Shift d
 |---|---|---|---|
 | Day 1 | A1/A2, G1 | Authorize acquisition, register actual data, create initial inventory | Engineer 1 |
 | Day 2 | A3 | Generate proposed label mappings and unmatched-label list | Engineer 1 |
-| Day 3 | G2 | Approve shared classes and smartphone collection targets | All engineers |
+| Day 3 | G2 | Approve shared classes and website evaluation class compatibility | All engineers |
 | Day 4 | A4, G3 | Complete integrity, quality, duplicate analysis and reviewed dispositions | Engineer 1 |
 | Day 5 | A5, G4 | Execute source/group-aware splits and accept handoff | Engineers 1 and 2 |
 | Day 6 | A6 | Prepare model-ready data and augmentation configuration | Engineer 2 |
@@ -92,7 +93,7 @@ This two-week sequence is a planning target, not evidence of completion. Shift d
 | Day 9 | A7 | Train robustness model E3 and lightweight model E4 | Engineer 2 |
 | Day 10 | A8 | Evaluate public test data by source and class | Engineer 3 |
 | Day 11 | Human review | Review errors and document model/threshold freeze based on validation selection | All engineers |
-| Day 12 | A8/A9, G6 | Authorize and run one-time smartphone test and Grad-CAM review | Engineer 3, team |
+| Day 12 | A8/A9, G6 | Authorize and run one-time external website evaluation and Grad-CAM review | Engineer 3, team |
 | Day 13 | A10 | Build final tables, limitations, and STAR narrative | Engineer 3 |
 | Day 14 | All, G7 | Validate results, review reproducibility, and complete presentation/operational handoff | All engineers |
 
@@ -103,7 +104,7 @@ This two-week sequence is a planning target, not evidence of completion. Shift d
 - [ ] Executed manifests pass G4 review: no known exact/near-duplicate or plant/leaf group crosses splits.
 - [ ] Derivatives preserve originals/provenance; E1-E4 have G5-approved configurations, seeds, manifest versions, checkpoints, and histories.
 - [ ] G7-approved actual performance is reported overall, per class, and separately for every source.
-- [ ] The sealed smartphone holdout is used only for one-time E5 after G6 authorization.
+- [ ] The reviewed external website set excludes quarantines and unsupported labels; E5 uses frozen artifacts only after G6, with independence/coverage/license limitations disclosed.
 - [ ] Failure cases, limitations, weekly summaries, report/presentation tables, STAR summary, and reproducibility handoff are complete.
 - [ ] No metrics or completed tasks are invented; missing work remains explicit.
 - [ ] Each engineer's and agent's contribution is recorded.
@@ -115,3 +116,5 @@ This two-week sequence is a planning target, not evidence of completion. Shift d
 - [Cropped PlantDoc classification dataset](https://github.com/pratikkayal/PlantDoc-Dataset)
 - [PlantDoc object-detection dataset](https://github.com/pratikkayal/PlantDoc-Object-Detection-Dataset)
 - [PlantDoc paper](https://arxiv.org/abs/1911.10317)
+- [PlantWild publisher](https://tqwei05.github.io/PlantWild/)
+- [PlantWild official archive](https://huggingface.co/datasets/uqtwei2/PlantWild)

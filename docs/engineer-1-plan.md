@@ -1,6 +1,6 @@
 # Engineer 1: Data Pipeline and Readiness
 
-**Owner:** Engineer 1. **Priority:** primary implementation workstream. **Scope:** acquisition/registration (A1), inventory (A2), proposed label mapping (A3), quality/duplicates (A4), and split preparation (A5). Phase 1 is implemented and verified on temporary synthetic data; operational phases remain pending. Code completion does not imply data readiness.
+**Owner:** Engineer 1. **Priority:** primary implementation workstream. **Scope:** acquisition/registration (A1), inventory (A2), proposed label mapping (A3), quality/duplicates (A4), and split preparation (A5). Phase 1 is implemented and verified on temporary synthetic data; review packet generated pending G1-G3 team approvals. See [handoff document](engineer-1-handoff.md) for review templates, approval semantics, and split execution command. Code completion does not imply data readiness.
 
 ## Phase 1: Implement the Pipeline
 
@@ -27,8 +27,8 @@
 **Pending (not yet completed):**
 - [ ] G1 source verification decision: Review official sources for permitted use, redistribution, and attribution terms; record Engineer 1's formal G1 decision for each source. Do not scrape unapproved websites.
 - [ ] License review and formal approval: Identify, document, and obtain human sign-off on license terms. Mark unknown or pending licenses explicitly unresolved; do not assume broad rights.
-- [ ] Formal dataset registration: Register actual locally-acquired datasets in the pipeline system without claiming registration performed the download.
-- [ ] Detailed image inventory: Itemize every image with provenance, original labels, dimensions, channels, format, file size, readability assessment, original source split, and storage location. Record class counts by source.
+- [x] Import both actual acquisitions into the registry as pending approval, preserving source and license evidence without inventing human decisions.
+- [x] Generate the detailed 56,883-image inventory and source/class counts: all images readable, original source partitions retained, acquired file coverage and checksums verified.
 - [ ] Provenance source papers and citations: Obtain and preserve published source papers, official README files, and academic citations. Acquisition of datasets alone does not constitute acquisition of their published provenance documents; collect and document separately if required by attribution or approval processes.
 
 **Deliverables:** `dataset_registry.csv`, `checksums.sha256`, `download_log.txt`, `image_inventory.csv`, `class_counts.csv`, retained source README and license files, source papers/citations (if applicable), and provenance evidence. **Acceptance:** G1 is recorded, inventory totals refer to actual acquired files (not published counts), and all required provenance sources are present and attributed.
@@ -37,39 +37,61 @@
 
 **Inputs:** inventory, source label definitions, proposed shared-class scope.
 
-- [ ] Propose normalized crop-disease mappings and identify ambiguous, unsupported, and source-specific classes.
-- [ ] Deliver `label_mapping_proposed.csv` and `unmatched_labels.csv`; obtain team approval of exact mappings and exclusions at G2. Never auto-approve equivalence.
+- [x] Generate proposals for all 66 source-label entries, retaining ambiguous and source-only entries for explicit review; no mapping auto-approved.
+- [x] Generate review packet with `mapping_review.csv`: 13 clear PD equivalents, 15 ambiguous, 40 unmatched/source-only for explicit team review.
+- [ ] Obtain team approval of exact mappings and exclusions at G2. Mark each label as `approved` or `excluded` with reviewed_by and evidence. Never auto-approve equivalence.
 - [ ] Version approved mappings and record reviewer, decision, and rationale independently of proposals.
-- [ ] After G2, coordinate 150-300 original smartphone images, ideally 30-50 per retained class, subject to the approved scope and collection feasibility.
-- [ ] Require multiple plants/leaves, plant groups, capture diversity, privacy safeguards, and complete smartphone metadata. Review or exclude uncertain disease labels; never guess them from appearance alone.
-- [ ] Assign an authorized holdout custodian and seal smartphone images against training, selection, tuning, and augmentation decisions.
+- [x] Replace mandatory original smartphone collection with publisher-linked PlantWild v2 website data: pinned archive and source/license evidence verified; reproducible 300-image sample acquired.
+- [x] Compare against all 56,883 public images; quarantine 32 exact/near-related matches, leaving 268 candidates across six proposed disease classes. Preserve original bytes and record sample seed, source folders, dimensions, and hashes.
+- [ ] Review CC BY-NC-ND 4.0 use rights, class equivalence, grouping, and privacy; exclude uncertain labels and unsupported classes. The sample has no healthy classes and is not proven independent.
+- [ ] Assign an external-evaluation custodian and keep candidates outside training, selection, tuning, and augmentation decisions until G6 release.
 
-**Deliverables:** approved class list/mapping, exclusion rationale, collection instructions, protected smartphone metadata. **Acceptance:** all retained classes have G2 decisions; collection gaps remain explicit rather than being filled with unsupported labels.
+**Deliverables:** approved class list/mapping, exclusion rationale, external sample/audit and approved E5 release protocol. **Acceptance:** all retained classes have G2 decisions; coverage and provenance limitations remain explicit. See [website workflow](../README.md#conflict-resolution-and-website-evaluation).
 
 ## Phase 4: Quality and Leakage Controls (A4, G3)
 
 **Inputs:** immutable originals, inventory, grouping metadata, approved class mapping.
 
-- [ ] Flag unreadable/corrupt files, exact SHA-256 duplicates, perceptual near duplicates, blur, darkness, overexposure, small size, and heavy cropping.
-- [ ] Review proposed near-duplicate links and quality exclusions; record G3 dispositions for every proposed removal. Preserve originals.
-- [ ] Build transitive grouping constraints across sources, related leaves/plants, and reviewed duplicate links. Resolve missing or contradictory group evidence before splitting.
-- [ ] Detect overlap with the independent smartphone collection under authorized custody; resolve contamination without exposing holdout content for model development.
+- [x] Analyze all 56,883 images for readability, exact SHA-256 duplicates, perceptual near duplicates, blur, darkness, overexposure, small size, and aspect-ratio crop warnings (not definitive cropping detection). Record 6,608 duplicate-group memberships. The 18-worker run matched serial outputs byte-for-byte.
+- [x] Generate review packet with `quality_decisions.csv` (all 56,883 images), `groups.csv` (plant/leaf grouping status), `source_license_review.csv` (license verification), and `approvals_proposed.json` (G1-G3 gate structure).
+- [x] Join exact publisher lookup keys to full class-specific leaf IDs: 40,490 PlantVillage images matched; 13,815 PlantVillage and 2,578 PlantDoc images have missing or ambiguous grouping evidence.
+- [x] Build the transitive leaf/duplicate graph audit and `boundary_conflicts.csv`: 148 conflicting source-partition components involving 13,716 images before exclusions/class selection; 1,263 duplicate groups overall.
+- [x] Verify review files survive builder reruns unchanged, approval hashes match their actual inputs, and pending G1 prevents split output.
+- [ ] Obtain team review and approval of quality dispositions at G3. Mark each image as `keep` or `exclude` with reviewed_by. Confirm grouping decisions (grouped/singleton) for all images.
+- [x] Apply authorized holdout-first exclusion policy: 148 original boundary-conflict components resolved; 13,942 quarantined images and 42,941 candidates; zero retained boundary/proposed-label conflicts. No labels or approvals guessed.
+- [ ] Review generated exclusions and resolve missing groups before approved splitting; automation does not supply missing grouping evidence.
+- [x] Audit the external website sample against the full public collection; record all matches and quarantine related external components without backfilling. Final E5 release remains pending.
 
 **Deliverables:** `quality_report.csv`, `duplicate_groups.csv`, approved exclusion decisions, grouping provenance. **Acceptance:** Engineer 1 signs G3; flags alone are not exclusions or approvals.
 
 ## Phase 5: Execute Splits and Handoff (A5, G4)
 
-**Inputs:** G1-G3 evidence, approved mapping, quality decisions, reliable leaf/plant and duplicate groups, fixed split configuration/seed.
+**Inputs:** G1-G3 evidence (team approvals), approved mapping, quality decisions, reliable leaf/plant and duplicate groups, fixed split configuration/seed.
 
-- [ ] Generate source-aware, class-aware where feasible, group-aware manifests; retain original source splits and document any necessary departures without silently folding source test images into training.
+- [x] Prepare split command and integration instructions. See [handoff document](engineer-1-handoff.md) for exact PowerShell command, approval semantics, and verification steps.
+- [ ] After actual G1-G3 approvals in the review packet's `approvals_proposed.json`, execute the documented split command; retain original source partitions without silently folding source test images into training.
 - [ ] Keep connected leaf/plant/duplicate groups in one partition. Resolve conflicts between original source boundaries and grouping requirements explicitly.
-- [ ] Keep all smartphone records in `test_smartphone`, outside public training, validation, and model selection.
+- [ ] Keep PlantWild v2 candidates in the separate `data/manifests/external/` contract, not public split inputs or the legacy `test_smartphone.csv` output.
 - [ ] Record actual per-source/class counts, exclusions, missing classes, group isolation evidence, seed, and manifest versions. Do not fabricate coverage or balance.
 - [ ] Obtain Engineer 1's G4 integrity approval and Engineer 2's explicit acceptance before preprocessing/training.
 
-**Deliverables:** `train.csv`, `validation.csv`, `test_public.csv`, protected `test_smartphone.csv`, split audit and versioned handoff record. **Acceptance:** G4 demonstrates no known exact/near-duplicate or plant/leaf group crosses partitions; Engineer 2 can resolve approved public inputs without holdout exposure.
+**Deliverables:** `train.csv`, `validation.csv`, `test_public.csv`, public split audit, separate external candidate/audit files and versioned handoff record. The public CLI's legacy `test_smartphone.csv` may remain empty; it is not the website set. **Acceptance:** G4 demonstrates no known exact/near-duplicate or plant/leaf group crosses partitions; Engineer 2 can resolve approved public inputs without external-evaluation exposure.
 
 ## Dependencies and Completion
+
+**Current Status:** Code implementation complete; review packet ready (all 56,883 images with quality, grouping, and license data for team review). Awaiting G1-G3 approvals.
+
+**Review Packet Contents (data/manifests/review/):**
+- `mapping_review.csv` — 66 source labels for G2 approval
+- `quality_decisions.csv` — All 56,883 images for G3 disposition
+- `groups.csv` — Plant/leaf grouping status for G3 confirmation
+- `source_license_review.csv` — License terms for G1 verification
+- `approvals_proposed.json` — Gate structure with pending hashes
+- `review_summary.json` — Statistical summary
+- `boundary_conflicts.csv` — Connected groups crossing original source partitions; review before splitting
+- [HANDOFF.md](engineer-1-handoff.md) — Integration guide and split command
+
+**Blocking:** Split execution requires actual registry source approvals, completed mapping/quality/grouping review, and G1-G3 evidence bound to the exact finalized input files. Authorized conflict resolution is complete; missing grouping decisions remain. Website data acquisition and overlap screening are complete, but label/license approval and frozen E5 release are pending. Original smartphone collection is no longer required. Code or generated proposals cannot grant approvals.
 
 - [ ] Hand off the approved data contract, mappings, exclusions, provenance, split artifacts, checksums, and G1-G4 records to [Engineer 2](engineer-2-plan.md).
 - [ ] Hand off only protected holdout metadata/access rules to [Engineer 3](engineer-3-plan.md); release evaluation access at G6, not at code completion.

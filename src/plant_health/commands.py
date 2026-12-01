@@ -44,7 +44,7 @@ def run(args: argparse.Namespace) -> None:
     elif args.command == "quality":
         from .quality import quality
         validate_outputs(root, [args.output, args.duplicates, args.output.with_suffix(".meta.json")], [args.inventory])
-        quality(root, args.inventory, args.output, args.duplicates, args.phash_distance)
+        quality(root, args.inventory, args.output, args.duplicates, args.phash_distance, workers=args.workers)
     elif args.command == "split":
         from .splitting import split
         inputs = [getattr(args, name) for name in ("registry", "inventory", "mappings", "quality", "duplicates", "groups", "decisions", "approvals")]
