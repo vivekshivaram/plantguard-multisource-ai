@@ -216,8 +216,13 @@ notes(s, "gradcam");
 // 12. Demo
 s = pres.addSlide({ masterName: "CONTENT" });
 title(s, "Live demo: PlantGuard web app", "Free on Hugging Face; the model runs inside your browser");
-image(s, "results/figures/demo_screenshot.png", 0.5, 1.35, 5.6, 3.75);
-bullets(s, T.demo_points, { x: 6.3, y: 1.4, w: 3.2, h: 3.6 }, 13);
+image(s, "results/figures/demo_screenshot.png", 0.5, 1.3, 5.6, 3.3);
+bullets(s, T.demo_points, { x: 6.3, y: 1.35, w: 3.2, h: 3.25 }, 13);
+s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.5, y: 4.7, w: 9.0, h: 0.42, fill: { color: LEAF_TINT }, line: { color: LEAF_TINT }, rectRadius: 0.08 });
+s.addText([
+  { text: "Try it live:  ", options: { bold: true, color: INK } },
+  { text: T.demo_url, options: { color: FOREST, underline: { style: "sng" }, hyperlink: { url: T.demo_url, tooltip: "Open the live demo" } } },
+], { x: 0.65, y: 4.7, w: 8.7, h: 0.42, fontSize: 14, fontFace: BODY, valign: "middle", align: "center", margin: 0, isTextBox: true });
 notes(s, "demo");
 
 // 13. Takeaways (STAR)
