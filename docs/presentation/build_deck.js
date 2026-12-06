@@ -83,21 +83,25 @@ notes(s, "problem");
 s = pres.addSlide({ masterName: "CONTENT" });
 title(s, "Three sources, six shared diseases", "Each dataset has one job");
 const roles = [
-  ["PlantVillage", "Lab photos", "Training and testing", "5,558 used"],
-  ["PlantDoc", "Real-world web photos", "Training (E2-E4) and testing", "537 used"],
-  ["PlantWild", "New web photos", "Final outside test, used once", "268 used"],
+  ["PlantVillage", "Lab photos", [["Training", "3,841"], ["Validation", "690"], ["Test", "1,027"], ["Total", "5,558"]]],
+  ["PlantDoc", "Real-world web photos", [["Training (E2-E4)", "416"], ["Validation", "73"], ["Test", "48"], ["Total", "537"]]],
+  ["PlantWild", "New web photos", [["Outside test only", "268"], ["used once, after the", ""], ["model was locked", ""]]],
 ];
-roles.forEach(([name, kind, role, n], i) => {
+roles.forEach(([name, kind, rows], i) => {
   const x = 0.5 + i * 3.1;
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 1.45, w: 2.8, h: 2.1, fill: { color: i === 2 ? "FFF3D6" : LEAF_TINT }, line: { color: i === 2 ? "FFF3D6" : LEAF_TINT }, rectRadius: 0.08 });
-  s.addText(name, { x: x + 0.2, y: 1.6, w: 2.4, h: 0.45, fontFace: HEAD, fontSize: 20, bold: true, color: FOREST, margin: 0, isTextBox: true });
-  s.addText(kind, { x: x + 0.2, y: 2.08, w: 2.4, h: 0.35, fontSize: 13, color: INK, fontFace: BODY, margin: 0, isTextBox: true });
-  s.addText(role, { x: x + 0.2, y: 2.45, w: 2.4, h: 0.55, fontSize: 13, bold: true, color: INK, fontFace: BODY, margin: 0, isTextBox: true });
-  s.addText(n + " photos", { x: x + 0.2, y: 3.05, w: 2.4, h: 0.35, fontSize: 12, color: MUTED, fontFace: BODY, margin: 0, isTextBox: true });
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 1.4, w: 2.8, h: 2.35, fill: { color: i === 2 ? "FFF3D6" : LEAF_TINT }, line: { color: i === 2 ? "FFF3D6" : LEAF_TINT }, rectRadius: 0.08 });
+  s.addText(name, { x: x + 0.2, y: 1.52, w: 2.4, h: 0.42, fontFace: HEAD, fontSize: 20, bold: true, color: FOREST, margin: 0, isTextBox: true });
+  s.addText(kind, { x: x + 0.2, y: 1.95, w: 2.4, h: 0.3, fontSize: 13, color: INK, fontFace: BODY, margin: 0, isTextBox: true });
+  rows.forEach(([label, n], r) => {
+    const y = 2.37 + r * 0.32, total = label === "Total", note = n === "";
+    if (total) s.addShape(pres.shapes.LINE, { x: x + 0.2, y: y - 0.02, w: 2.4, h: 0, line: { color: "B9C8B3", width: 0.75 } });
+    s.addText(label, { x: x + 0.2, y, w: 1.75, h: 0.3, fontSize: note ? 11 : 13, bold: total, italic: note, color: note ? MUTED : INK, fontFace: BODY, margin: 0, isTextBox: true });
+    if (!note) s.addText(n, { x: x + 1.85, y, w: 0.75, h: 0.3, fontSize: 13, bold: total || i === 2, color: INK, fontFace: BODY, align: "right", margin: 0, isTextBox: true });
+  });
 });
 s.addText("Apple scab  ·  Grape black rot  ·  Potato early blight  ·  Potato late blight  ·  Tomato early blight  ·  Tomato late blight",
-  { x: 0.5, y: 3.8, w: 9, h: 0.4, fontSize: 13, color: INK, fontFace: BODY, align: "center", margin: 0, isTextBox: true });
-s.addText(T.question, { x: 0.5, y: 4.3, w: 9, h: 0.6, fontSize: 14, italic: true, color: FOREST, fontFace: BODY, align: "center", margin: 0, isTextBox: true });
+  { x: 0.5, y: 3.92, w: 9, h: 0.35, fontSize: 13, color: INK, fontFace: BODY, align: "center", margin: 0, isTextBox: true });
+s.addText(T.question, { x: 0.5, y: 4.35, w: 9, h: 0.6, fontSize: 14, italic: true, color: FOREST, fontFace: BODY, align: "center", margin: 0, isTextBox: true });
 notes(s, "sources");
 
 // 4. Data quality and leakage-safe split
