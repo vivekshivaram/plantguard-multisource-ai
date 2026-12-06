@@ -64,7 +64,7 @@ To check the code without long training, run `.venv/bin/python scripts/run_exper
 | Leakage-safe split | `src/plant_health/subset_split.py` | `splits.csv`, `results/data/split_summary.json` |
 | Training (transfer learning) | `src/plant_health/modeling.py`, `configs/final_experiments.json` | `models/E#/best.pt`, `results/training/`, `results/cv/`, `results/selection.json` |
 | Metrics | `src/plant_health/metrics.py` | `results/evaluation/` |
-| Grad-CAM | `src/plant_health/gradcam.py` | `results/figures/gradcam_gallery.png` |
+| Grad-CAM | `src/plant_health/gradcam.py` | `results/figures/gradcam_gallery.png` (16 cases), `gradcam_strip.png` (report), `gradcam_pairs.png` (slides: photo above heat map); notes in `results/evaluation/gradcam_review.csv` |
 | Notebooks (report appendix) | `notebooks/01_data_eda.ipynb`, `02_training_and_cv.ipynb`, `03_evaluation.ipynb` | executed, with outputs |
 | Demo app (local) | `app/app.py` (Gradio) | http://127.0.0.1:7860 |
 | Demo app (deployed) | `scripts/export_web_demo.py`, `app/web/index.html` | static Hugging Face Space: the model runs in the browser with ONNX Runtime Web |
