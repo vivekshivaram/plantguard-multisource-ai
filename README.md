@@ -54,6 +54,27 @@ uv pip install --python .venv/bin/python -e ".[project]"
 
 To check the code without long training, run `.venv/bin/python scripts/run_experiments.py --final --only E1 --smoke`. It does a 1+1-epoch run on a small sample.
 
+### Notebooks: when to run them
+
+The scripts above do the work and write everything to `results/`. The notebooks do not train anything. They read the saved files and present them with charts and short explanations, as the report's appendix. They are committed with outputs, so you can read them on GitHub without running anything.
+
+| Notebook | Shows | Needs first | Run time |
+|---|---|---|---|
+| `01_data_eda.ipynb` | Sources, image sizes, class balance, quality flags, duplicates, the split | Steps 1–2 (downloaded data and `splits.csv`) | < 1 min |
+| `02_training_and_cv.ipynb` | Training curves, CV table, how E2 was selected | Committed `results/` (or rerun after step 3) | seconds |
+| `03_evaluation.ipynb` | Test and PlantWild metrics, per-class F1, confusion matrices, Grad-CAM | Committed `results/` (or rerun after step 4) | seconds |
+
+**When to run them:**
+- **01:** after step 2.
+- **02 and 03:** at any time, because they use the committed results.
+
+To refresh them after re-running the pipeline, open them interactively or re-execute them in place:
+
+```bash
+.venv/bin/jupyter lab notebooks/                     # open interactively (uses the venv's Python)
+.venv/bin/jupyter nbconvert --to notebook --execute --inplace notebooks/*.ipynb   # re-run all, saving outputs
+```
+
 | Step | Code | Output |
 |---|---|---|
 | Data download and inventory | `src/plant_health/subset_data.py` | `data/raw/subset/`, `data/manifests/subset/inventory.csv` |
