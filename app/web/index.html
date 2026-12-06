@@ -41,6 +41,7 @@
   .row { display: flex; gap: 10px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
   .btn { background: var(--leaf); color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font-size: 1rem; cursor: pointer; }
   .btn:disabled { opacity: 0.5; cursor: default; }
+  .btn.secondary { background: #fff; color: var(--leaf); border: 1px solid var(--leaf); padding: 9px 17px; }
   .status { color: var(--muted); font-size: 0.92rem; }
   .bars { display: grid; gap: 10px; }
   .bar .label { display: flex; justify-content: space-between; font-size: 0.95rem; margin-bottom: 4px; }
@@ -81,6 +82,7 @@
       <div class="examples" id="examples"></div>
       <div class="row">
         <button class="btn" id="run" disabled>Screen leaf</button>
+        <button class="btn secondary" id="clear" disabled>Clear</button>
         <span class="status" id="status">Loading model…</span>
       </div>
     </section>
@@ -108,7 +110,8 @@
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
-let session = null, meta = null, current = null;
+let session = null, meta = null, current = null, objectUrl = null;
+const DROP_HINT = "Drop a photo here, or click to choose one";
 
 function setStatus(text) { $("status").textContent = text; }
 
@@ -126,7 +129,7 @@ async function init() {
       thumb.src = `examples/${name}`;
       thumb.alt = "";
       button.appendChild(thumb);
-      button.onclick = () => loadUrl(`examples/${name}`).then(run);
+      button.onclick = () => { resetResults(); loadUrl(`examples/${name}`).then(run); };
       $("examples").appendChild(button);
     }
     ort.env.wasm.numThreads = Math.min(4, navigator.hardwareConcurrency || 1);
@@ -143,7 +146,9 @@ async function init() {
 function loadUrl(url) {
   return new Promise((resolve, reject) => {
     const image = new Image();
-    image.onload = () => { current = image; showPreview(url); $("run").disabled = !session; resolve(); };
+    image.onload = () => {
+      current = image; showPreview(url); $("run").disabled = !session; $("clear").disabled = false; resolve();
+    };
     image.onerror = () => reject(new Error("Could not read that image."));
     image.src = url;
   });
@@ -165,7 +170,33 @@ function roundHalfEven(value) {
 
 function loadFile(file) {
   if (!file || !file.type.startsWith("image/")) { setStatus("Please choose an image file."); return; }
-  loadUrl(URL.createObjectURL(file)).catch((e) => setStatus(e.message));
+  if (objectUrl) URL.revokeObjectURL(objectUrl);
+  objectUrl = URL.createObjectURL(file);
+  resetResults();
+  loadUrl(objectUrl).catch((e) => setStatus(e.message));
+}
+
+// Empty the prediction panel (bars, verdict and both canvases).
+function resetResults() {
+  $("bars").innerHTML = '<div class="status">Results appear here.</div>';
+  $("verdict").className = "";
+  $("verdict").textContent = "";
+  for (const id of ["input", "heat"]) $(id).getContext("2d").clearRect(0, 0, $(id).width, $(id).height);
+}
+
+// Remove the current photo and its results so another one can be chosen.
+function clearPhoto() {
+  current = null;
+  if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
+  const hint = document.createElement("span");
+  hint.id = "drop-text";
+  hint.textContent = DROP_HINT;
+  $("drop").replaceChildren(hint);
+  $("file").value = "";
+  resetResults();
+  $("run").disabled = true;
+  $("clear").disabled = true;
+  setStatus(session ? "Model ready." : "Loading model…");
 }
 
 // Aspect-preserving pad to size x size with black fill, centred, using PIL ImageOps.pad's size and offset rules.
@@ -267,11 +298,12 @@ async function run() {
 
 $("drop").onclick = () => $("file").click();
 $("drop").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file").click(); } };
-$("file").onchange = (e) => loadFile(e.target.files[0]);
+$("file").onchange = (e) => { loadFile(e.target.files[0]); e.target.value = ""; };  // allow re-picking the same file
 $("drop").ondragover = (e) => { e.preventDefault(); $("drop").classList.add("over"); };
 $("drop").ondragleave = () => $("drop").classList.remove("over");
 $("drop").ondrop = (e) => { e.preventDefault(); $("drop").classList.remove("over"); loadFile(e.dataTransfer.files[0]); };
 $("run").onclick = run;
+$("clear").onclick = clearPhoto;
 init();
 </script>
 </body>
