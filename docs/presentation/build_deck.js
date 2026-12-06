@@ -225,7 +225,14 @@ s.addText([
 ], { x: 0.65, y: 4.7, w: 8.7, h: 0.42, fontSize: 14, fontFace: BODY, valign: "middle", align: "center", margin: 0, isTextBox: true });
 notes(s, "demo");
 
-// 13. Takeaways (STAR)
+// 13. Limitations and next steps
+s = pres.addSlide({ masterName: "CONTENT" });
+title(s, "Limits and next steps", "What our results do not show yet");
+bullets(s, T.limitations, { x: 0.5, y: 1.4, w: 4.4, h: 3.7 }, 13);
+bullets(s, T.next_steps, { x: 5.2, y: 1.4, w: 4.3, h: 3.7 }, 13);
+notes(s, "limitations");
+
+// 14. Takeaways (STAR), the closing message after the limitations
 s = pres.addSlide({ masterName: "CONTENT" });
 title(s, "Summary", "Situation, task, action, result");
 ["Situation", "Task", "Action", "Result"].forEach((k, i) => {
@@ -235,13 +242,6 @@ title(s, "Summary", "Situation, task, action, result");
   s.addText(T.star[k], { x: 2.3, y, w: 7.2, h: 0.8, fontSize: 13, color: INK, valign: "middle", fontFace: BODY, margin: 0, isTextBox: true });
 });
 notes(s, "takeaways");
-
-// 14. Limitations and next steps
-s = pres.addSlide({ masterName: "CONTENT" });
-title(s, "Limits and next steps", "What our results do not show yet");
-bullets(s, T.limitations, { x: 0.5, y: 1.4, w: 4.4, h: 3.7 }, 13);
-bullets(s, T.next_steps, { x: 5.2, y: 1.4, w: 4.3, h: 3.7 }, 13);
-notes(s, "limitations");
 
 // 15. Teamwork
 s = pres.addSlide({ masterName: "CONTENT" });
