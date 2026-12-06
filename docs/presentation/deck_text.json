@@ -100,9 +100,10 @@
     "Unsure answers look at the background: 36% of their attention falls on the black bars, against 5% for correct ones. So low confidence is a useful warning"
   ],
   "demo_points": [
-    "Upload a leaf photo, or click an example",
+    "Upload or drop a leaf photo, or click an example: it is screened right away",
     "See the top 3 diseases and a Grad-CAM heat map",
     "Answers below 60% confidence are marked \"inconclusive\"",
+    "Clear removes the photo so you can try another",
     "Private: the photo never leaves your device",
     "huggingface.co/spaces/vivekingh/plantguard-leaf-disease"
   ],
@@ -180,7 +181,7 @@
     "wild": "[Smriti Shikha] This is our most important result. On 268 new web photos that the model had never seen, the lab-only model scored 0.15, which is worse than random guessing. Our chosen model, trained with real-world photos, scored 0.48. That is about three times better. Because we used PlantWild only once, after locking the model, this is a fair estimate. Still, 0.48 is not good enough for farmers to rely on alone. Now Vivek Singh will look at the errors.",
     "errors": "[Vivek Singh] This table shows where the model goes wrong on PlantWild. Each row is the true disease. Two patterns stand out. First, potato and tomato late blight are mixed up, because the same organism causes both and the spots look alike. Second, many photos are wrongly called apple scab. Apple scab has the fewest training photos, so it gets the biggest weight, and it has the highest share of web photos. So the model may have learned a shortcut: web photo means apple scab.",
     "gradcam": "[Vivek Singh] Grad-CAM shows which parts of the photo the model used. Red means most important. For correct answers, the model looks at the disease spots, which is good. Even many mistakes look at the spots, so the model sees the disease but picks the wrong crop. When the model is unsure, it often looks at the background instead. So low confidence is a useful warning sign.",
-    "demo": "[Vivek Singh] We deployed the model as a free web app on Hugging Face. You upload a leaf photo or pick an example. The app shows the top three diseases and a heat map. If confidence is below 60%, it says the result is inconclusive. The model runs inside your browser, so your photo never leaves your device. [Switch to the live demo here: click an example, then upload a photo.]",
+    "demo": "[Vivek Singh] We deployed the model as a free web app on Hugging Face. You drop in a leaf photo or pick an example, and it is screened right away. The app shows the top three diseases and a heat map. If confidence is below 60%, it says the result is inconclusive, and the Clear button lets you try another photo. The model runs inside your browser, so your photo never leaves your device. [Switch to the live demo here: click an example, then upload a photo.]",
     "takeaways": "[Vivek Singh] To sum up. Situation: plant-disease models do great on lab photos but fail on real photos. Task: find what helps on new web photos. Action: a fair data split, four experiments, a model chosen by cross-validation, a one-time outside test, Grad-CAM checks and a web demo. Result: adding just 416 real-world photos tripled the score on new web photos, with no loss on lab photos.",
     "limitations": "[Vivek Singh] Our work has limits. Some test sets are small, so some scores are uncertain. We did not re-check PlantWild's labels. Each model was trained once, with short training. And there is no healthy class. Next, we would collect more field photos, add healthy and unsure answers, train longer, and teach the model to ignore the background.",
     "team": "[All three, about 15 seconds each] Each of us says one sentence about our own part. Vivek Shivaram: the datasets, the download pipeline and the duplicate checks. Smriti Shikha: model training, the four experiments, cross-validation and choosing the final model. Vivek Singh: the data split, testing, Grad-CAM, the web demo and the report. We also used an AI assistant, Claude, for code and writing, and we checked all of its work.",
