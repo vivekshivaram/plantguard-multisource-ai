@@ -2,6 +2,89 @@
 
 Combine controlled and real-world leaf images to evaluate crop-disease classifiers against a separate website-sourced evaluation set. This is a professional screening tool, not an agricultural diagnosis service. Predictions require qualified review before operational decisions. Original smartphone collection is no longer required; source independence must not be assumed for web images.
 
+## AAI-521 Final Project (Team 6): Six-Class Cross-Source Study
+
+**Team:** Vivek Shivaram, Smriti Shikha, Vivek Singh. **Live demo:** [https://huggingface.co/spaces/vivekingh/plantguard-leaf-disease](https://huggingface.co/spaces/vivekingh/plantguard-leaf-disease)
+
+The final course project trains and evaluates classifiers on the **six diseases shared by all three image sources** (apple scab, grape black rot, potato early/late blight, tomato early/late blight):
+
+- PlantVillage: lab photos
+- PlantDoc: real-world web photos
+- PlantWild v2: independent web photos, used only as a one-time external test
+
+It asks whether adding real-world training images and field-condition augmentation improves accuracy on photos from a different source.
+
+### Results
+
+| Experiment | Training data | Model | Aug. | Params | CV macro F1 | Test macro F1 (PlantVillage / PlantDoc) | PlantWild macro F1 [95% CI] |
+|---|---|---|---|---|---|---|---|
+| E1 | PlantVillage | EfficientNet-B0 | no | 4.0M | 0.918 ± 0.005 | 0.989 / 0.202 | 0.154 [0.119, 0.191] |
+| **E2 (selected)** | PlantVillage + PlantDoc | EfficientNet-B0 | no | 4.0M | **0.949 ± 0.001** | 0.987 / 0.509 | **0.482 [0.413, 0.541]** |
+| E3 | PlantVillage + PlantDoc | EfficientNet-B0 | yes | 4.0M | 0.898 ± 0.008 | 0.961 / 0.567 | 0.475 [0.406, 0.533] |
+| E4 | PlantVillage + PlantDoc | MobileNetV3-Small | yes | 1.5M | 0.887 ± 0.007 | 0.961 / 0.588 | 0.419 [0.359, 0.476] |
+
+**Key findings:**
+- **Adding PlantDoc web photos (E1 → E2)** raised macro F1 on PlantDoc test images from 0.20 to 0.51 (paired bootstrap difference +0.31, 95% CI 0.17–0.44) and on PlantWild from 0.15 to 0.48 (+0.33, CI 0.26–0.39). It did this without losing PlantVillage accuracy.
+- **A model trained only on lab photos (E1)** scores 0.99 on lab photos but falls below chance (about 0.17) on independent web photos.
+- **Augmentation (E3) and the smaller MobileNet (E4)** did not beat E2 in CV under the short 10-epoch schedule. Their higher PlantDoc-test scores fall within the noise of the 48-image set.
+- **PlantWild is only E2's primary (E5) result.** The other experiments were scored there after the freeze, for comparison only.
+
+The macro F1 columns weight every disease equally. CV is the 3-fold group cross-validation mean ± population sd. "Test" is the original PlantVillage/PlantDoc test partition. PlantWild is 268 unseen web images. The model was selected by CV only, before any test or PlantWild evaluation. Full tables are in `results/`; figures are in `results/figures/`.
+
+### Reproduce (macOS/Linux, Python 3.11)
+
+Every command runs inside the project virtual environment:
+
+```bash
+uv venv --python 3.11 .venv                        # or: python3.11 -m venv .venv
+uv pip install --python .venv/bin/python -e ".[project]"
+
+.venv/bin/python scripts/subset_download.py        # 1. six classes from pinned PlantVillage/PlantDoc (~105 MB, <1 min)
+.venv/bin/python scripts/subset_split.py           # 2. leakage-safe train/val/test + 3 CV folds, with checks
+.venv/bin/jupyter nbconvert --to notebook --execute --inplace notebooks/01_data_eda.ipynb   # 2b. EDA notebook
+.venv/bin/python scripts/run_experiments.py --final --cv --select   # 3. train E1-E4, CV, freeze best (~2-3 h on Apple M1)
+.venv/bin/python scripts/evaluate_models.py --public               # 4a. public test metrics
+.venv/bin/python scripts/evaluate_models.py --external             # 4b. one-time PlantWild evaluation (needs gate 3; see note)
+.venv/bin/python scripts/evaluate_models.py --gradcam --summary    # 4c. Grad-CAM, tables, figures
+.venv/bin/python scripts/evaluate_models.py --bootstrap            # 4d. 95% bootstrap CIs, paired differences
+.venv/bin/jupyter nbconvert --to notebook --execute --inplace notebooks/02_*.ipynb notebooks/03_*.ipynb   # 4e. training and evaluation notebooks
+.venv/bin/python app/app.py                                        # 5a. local Gradio demo on http://127.0.0.1:7860
+.venv/bin/python scripts/export_web_demo.py                        # 5b. ONNX export for the browser demo (app/web/)
+```
+
+**Note on step 4b:** the PlantWild evaluation is allowed to run only once. Its run record, `results/evaluation/plantwild/E5_run_record.json`, is committed, so on a fresh clone the script will refuse to run again. That is intended, and the committed results are the official ones. `run_experiments.py --select` likewise refuses to replace the frozen `results/selection.json` unless you pass `--force`.
+
+The notebooks train nothing. They read the saved files and present the results with charts, and they are committed with outputs, so they can be read on GitHub without running them. To open them interactively, run `.venv/bin/jupyter lab notebooks/`.
+
+To check the code without long training, run `.venv/bin/python scripts/run_experiments.py --final --only E1 --smoke`. It does a 1+1-epoch run on a small sample.
+
+| Step | Code | Output |
+|---|---|---|
+| Data download and inventory | `src/plant_health/subset_data.py` | `data/raw/subset/`, `data/manifests/subset/inventory.csv` |
+| Leakage-safe split | `src/plant_health/subset_split.py` | `splits.csv`, `results/data/split_summary.json` |
+| Training (transfer learning) | `src/plant_health/modeling.py`, `configs/final_experiments.json` | `models/E#/best.pt`, `results/training/`, `results/cv/`, `results/selection.json` |
+| Metrics | `src/plant_health/metrics.py` | `results/evaluation/` |
+| Grad-CAM | `src/plant_health/gradcam.py` | `results/figures/gradcam_gallery.png` |
+| Notebooks (report appendix) | `notebooks/01_data_eda.ipynb`, `02_training_and_cv.ipynb`, `03_evaluation.ipynb` | executed, with outputs |
+| Demo app (local) | `app/app.py` (Gradio) | http://127.0.0.1:7860 |
+| Demo app (deployed) | `scripts/export_web_demo.py`, `app/web/index.html` | static Hugging Face Space: the model runs in the browser with ONNX Runtime Web |
+
+**Deployment note:** Hugging Face now requires a paid plan for Gradio Spaces, so the public demo is a free static Space. `scripts/export_web_demo.py` exports the frozen E2 model to ONNX, with one class-activation map per class as a second output. For this network (global average pooling followed by one linear layer), that map equals Grad-CAM. The script checks that ONNX Runtime reproduces the PyTorch probabilities and the app's Grad-CAM, to within 2e-5. In the browser, image resizing only approximates PIL's LANCZOS filter, so probabilities can differ slightly from the Python app. To redeploy: `.venv/bin/hf upload <user>/<space> app/web . --repo-type space`.
+
+**Gate reviews:** the approval gates were checked by an automated review agent, authorized by Vivek Singh, in place of human sign-off. Its reports are in `docs/gate_reviews/`. They are automated checks, not human approvals.
+
+### AI-assistance disclosure
+
+This project used Anthropic's Claude (Claude Code, Opus 5.5) as a coding and writing assistant for the final-project work in this section:
+
+- the subset download, split, training, evaluation, Grad-CAM and demo code (Gradio app and browser demo)
+- the notebooks
+- report drafting
+
+Claude also acted as the automated gate reviewer. Team members directed the work, chose the scope and experiments, and reviewed the code and results. All metrics come from actual runs recorded in `results/`.
+
+Earlier repository work is described in the sections below.
+
 ## Status and Ownership
 
 Engineer 1's pipeline has acquired, inventoried, and analyzed all **56,883 public images**. Conflict resolution quarantined **13,942 images**, leaving **42,941 candidates** with no retained source-boundary or proposed-class conflicts. Separately, a reproducible **300-image PlantWild v2 website sample** was acquired; **32 overlaps were quarantined**, leaving **268 candidates** across six classes. These are candidates, not approved training/evaluation splits. Human license, mapping, quality, and grouping decisions remain pending, as do final splits, training, and measured model results. Python 3.11.5 uses the existing system environment without test files. See the [Engineer 1 handoff](docs/engineer-1-handoff.md).

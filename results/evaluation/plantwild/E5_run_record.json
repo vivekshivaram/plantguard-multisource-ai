@@ -1,0 +1,18 @@
+{
+  "executed_at": "2026-12-06T12:40:37+0530",
+  "selected_model": "E2",
+  "checkpoint_sha256": "d76a5b6ec98bd8bfb6efebf32b10a056500710e53c74e03e558257a3e6af24d4",
+  "images": 268,
+  "excluded_quarantined": "all rows with overlap_status=quarantine",
+  "class_counts": {
+    "Apple___Apple_scab": 48,
+    "Grape___Black_rot": 49,
+    "Potato___Early_blight": 43,
+    "Potato___Late_blight": 44,
+    "Tomato___Early_blight": 39,
+    "Tomato___Late_blight": 45
+  },
+  "manifest_sha256": "3f4d96648b11085f3b6e3a3ca16467b749afedb5959356e9f3a1dbf08758e835",
+  "gate_review": "docs/gate_reviews/gate3_external_release.md",
+  "license": "CC BY-NC-ND 4.0; originals unmodified; no derivative images published"
+}

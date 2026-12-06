@@ -1,0 +1,42 @@
+{
+  "description": "Final-project experiments on the six-class subset. Fixed before any training run.",
+  "seed": 42,
+  "classes": [
+    "Apple___Apple_scab",
+    "Grape___Black_rot",
+    "Potato___Early_blight",
+    "Potato___Late_blight",
+    "Tomato___Early_blight",
+    "Tomato___Late_blight"
+  ],
+  "training": {
+    "batch_size": 32,
+    "optimizer": "AdamW",
+    "head_epochs": 2,
+    "head_lr": 0.001,
+    "finetune_epochs": 8,
+    "finetune_lr": 0.0001,
+    "lr_schedule": "cosine annealing over fine-tune epochs",
+    "weight_decay": 0.0001,
+    "loss": "cross-entropy with inverse-frequency class weights from the run's own training images",
+    "early_stopping": "keep the epoch with best validation macro F1; stop after 3 fine-tune epochs without improvement",
+    "validation_set": "validation images from the experiment's own training sources (E1: PlantVillage only; E2-E4: PlantVillage + PlantDoc)",
+    "schedule_note": "Shortened from the 20-epoch proposal in configs/pretraining.json because of compute time on an Apple M1 GPU"
+  },
+  "cross_validation": {
+    "folds": 3,
+    "grouping": "leaf ID and near-duplicate groups never cross folds; stratified by source and class",
+    "schedule": "fixed 2 head + 5 fine-tune epochs, no early stopping, evaluated on the held-out fold (both sources)"
+  },
+  "selection_rule": "Choose the experiment with the highest mean 3-fold CV macro F1 on held-out folds (both sources). Ties within 0.005 go to the higher mean PlantDoc macro F1. Public test and PlantWild results are never used for selection.",
+  "experiments": [
+    {"id": "E1", "model": "efficientnet_b0", "sources": ["plantvillage"], "augment": false,
+     "purpose": "Controlled baseline: PlantVillage only"},
+    {"id": "E2", "model": "efficientnet_b0", "sources": ["plantvillage", "plantdoc"], "augment": false,
+     "purpose": "Source diversity: add real-world PlantDoc images"},
+    {"id": "E3", "model": "efficientnet_b0", "sources": ["plantvillage", "plantdoc"], "augment": true,
+     "purpose": "Robustness: combined data with field-condition augmentation"},
+    {"id": "E4", "model": "mobilenet_v3_small", "sources": ["plantvillage", "plantdoc"], "augment": true,
+     "purpose": "Smaller deployable model with the E3 recipe"}
+  ]
+}

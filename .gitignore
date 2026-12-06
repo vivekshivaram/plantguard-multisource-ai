@@ -56,3 +56,18 @@ secrets.yml
 Thumbs.db
 Desktop.ini
 .DS_Store
+# Local virtual environments
+.venv/
+
+# Demo deployment artifacts (copied from models/ at deploy time)
+/app/model.pt
+/app/web/model.onnx
+/app/web/meta.json
+/app/web/examples/
+/app/web/examples.json
+
+# Office lock files
+~$*
+
+# Smoke-test outputs (scripts/run_experiments.py --smoke)
+results/**/*_smoke*

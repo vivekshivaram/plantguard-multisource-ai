@@ -1,0 +1,7 @@
+class,precision,recall,f1,support
+Apple___Apple_scab,0.8824,1.0,0.9375,120
+Grape___Black_rot,0.9882,1.0,0.9941,168
+Potato___Early_blight,0.9937,0.9634,0.9783,164
+Potato___Late_blight,0.9944,0.9415,0.9672,188
+Tomato___Early_blight,0.985,0.9163,0.9494,215
+Tomato___Late_blight,0.9076,0.9709,0.9382,172
