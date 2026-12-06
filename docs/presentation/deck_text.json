@@ -69,7 +69,7 @@
   "wild_stats": [
     {
       "value": "0.15",
-      "label": "E1, lab photos only: worse than guessing (0.17)",
+      "label": "E1, lab photos only: no better than guessing (≈0.17)",
       "color": "B85042"
     },
     {
@@ -91,13 +91,13 @@
   "confusion_figure": "results/figures/confusion_plantwild_E2.png",
   "error_points": [
     "Potato and tomato late blight are often mixed up: the same organism causes both, so the spots look alike",
-    "Many web photos are wrongly called apple scab (93 of 268 answers)",
+    "The model answers \"apple scab\" 93 times, but only 48 photos are apple scab (52 wrong answers)",
     "Likely reason: apple scab has the fewest training photos, so it gets the largest weight, and the highest share of web photos",
     "So the model may have learned \"web photo means apple scab\": a shortcut, not a disease sign"
   ],
   "gradcam_points": [
-    "Correct answers and most confident mistakes look at the disease spots",
-    "Unsure answers look at the background: 36% of their attention falls on the black bars, against 5% for correct ones. So low confidence is a useful warning"
+    "In our review of 16 test photos, correct answers and most confident mistakes look at the disease spots",
+    "The 2 unsure real-world answers looked partly at the background (36% of attention on the black bars, against 5% for the 3 correct ones). A small sample, but it suggests low confidence is a warning sign"
   ],
   "demo_points": [
     "Upload or drop a leaf photo, or click an example: it is screened right away",
@@ -178,9 +178,9 @@
     "modelling": "[Smriti Shikha] We had about 4,000 training photos, which is too few to train a deep network from scratch. So we used transfer learning: we start from a network already trained on over a million everyday photos, and adapt it to leaves. We ran four experiments and changed one thing at a time. E1 uses lab photos only. E2 adds the real-world PlantDoc photos. E3 adds augmentation. E4 uses a much smaller model, MobileNet, that suits phones. Training took 5 to 38 minutes per model on a laptop.",
     "validation": "[Smriti Shikha] To test fairly, we picked the model before looking at any test score. First, three-fold cross-validation: train on two parts of the data and test on the third, three times. Our rule, fixed in advance, was simple: the highest average score wins. Then we locked that model. After that, we scored the test set, and finally the PlantWild photos, only once. Our main score is macro F1, the average over the six diseases, so every disease counts equally. And we report lab photos and real-world photos separately.",
     "results": "[Smriti Shikha] Here are the results. On lab photos, all four models do very well, 0.96 to 0.99. But look at the real-world PlantDoc photos: the lab-only model E1 drops to 0.20. Adding real-world photos in E2 lifts it to 0.51. E2 had the best cross-validation score, so it is our chosen model. E3 and E4 look slightly higher on PlantDoc, but with only 48 photos, the confidence intervals show this could be chance.",
-    "wild": "[Smriti Shikha] This is our most important result. On 268 new web photos that the model had never seen, the lab-only model scored 0.15, which is worse than random guessing. Our chosen model, trained with real-world photos, scored 0.48. That is about three times better. Because we used PlantWild only once, after locking the model, this is a fair estimate. Still, 0.48 is not good enough for farmers to rely on alone. Now Vivek Singh will look at the errors.",
-    "errors": "[Vivek Singh] This table shows where the model goes wrong on PlantWild. Each row is the true disease. Two patterns stand out. First, potato and tomato late blight are mixed up, because the same organism causes both and the spots look alike. Second, many photos are wrongly called apple scab. Apple scab has the fewest training photos, so it gets the biggest weight, and it has the highest share of web photos. So the model may have learned a shortcut: web photo means apple scab.",
-    "gradcam": "[Vivek Singh] Grad-CAM shows which parts of the photo the model used. Red means most important. For correct answers, the model looks at the disease spots, which is good. Even many mistakes look at the spots, so the model sees the disease but picks the wrong crop. When the model is unsure, it often looks at the background instead. So low confidence is a useful warning sign.",
+    "wild": "[Smriti Shikha] This is our most important result. On 268 new web photos that the model had never seen, the lab-only model scored 0.15, about the same as random guessing, which would score about 0.17. Our chosen model, trained with real-world photos, scored 0.48. That is about three times better. Because we used PlantWild only once, after locking the model, this is a fair estimate. Still, 0.48 is not good enough for farmers to rely on alone. Now Vivek Singh will look at the errors.",
+    "errors": "[Vivek Singh] This table shows where the model goes wrong on PlantWild. Each row is the true disease. Two patterns stand out. First, potato and tomato late blight are mixed up, because the same organism causes both and the spots look alike. Second, look at the first column: the model answers apple scab 93 times, but only 48 photos really are apple scab, so 52 of those answers are wrong. Apple scab has the fewest training photos, so it gets the biggest weight, and it has the highest share of web photos. So the model may have learned a shortcut: web photo means apple scab.",
+    "gradcam": "[Vivek Singh] Grad-CAM shows which parts of the photo the model used. Red means most important. For correct answers, the model looks at the disease spots, which is good. Even many mistakes look at the spots, so the model sees the disease but picks the wrong crop. In our two unsure real-world examples, the model looked partly at the background instead. That is a small sample, but it suggests low confidence is a useful warning sign.",
     "demo": "[Vivek Singh] We deployed the model as a free web app on Hugging Face. You drop in a leaf photo or pick an example, and it is screened right away. The app shows the top three diseases and a heat map. If confidence is below 60%, it says the result is inconclusive, and the Clear button lets you try another photo. The model runs inside your browser, so your photo never leaves your device. [Switch to the live demo here: click an example, then upload a photo.]",
     "takeaways": "[Vivek Singh] To sum up. Situation: plant-disease models do great on lab photos but fail on real photos. Task: find what helps on new web photos. Action: a fair data split, four experiments, a model chosen by cross-validation, a one-time outside test, Grad-CAM checks and a web demo. Result: adding just 416 real-world photos tripled the score on new web photos, with no loss on lab photos.",
     "limitations": "[Vivek Singh] Our work has limits. Some test sets are small, so some scores are uncertain. We did not re-check PlantWild's labels. Each model was trained once, with short training. And there is no healthy class. Next, we would collect more field photos, add healthy and unsure answers, train longer, and teach the model to ignore the background.",

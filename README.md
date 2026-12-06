@@ -25,7 +25,7 @@ It asks whether adding real-world training images and field-condition augmentati
 
 **Key findings:**
 - **Adding PlantDoc web photos (E1 → E2)** raised macro F1 on PlantDoc test images from 0.20 to 0.51 (paired bootstrap difference +0.31, 95% CI 0.17–0.44) and on PlantWild from 0.15 to 0.48 (+0.33, CI 0.26–0.39). It did this without losing PlantVillage accuracy.
-- **A model trained only on lab photos (E1)** scores 0.99 on lab photos but falls below chance (about 0.17) on independent web photos.
+- **A model trained only on lab photos (E1)** scores 0.99 on lab photos but is no better than chance (about 0.17) on independent web photos.
 - **Augmentation (E3) and the smaller MobileNet (E4)** did not beat E2 in CV under the short 10-epoch schedule. Their higher PlantDoc-test scores fall within the noise of the 48-image set.
 - **PlantWild is only E2's primary (E5) result.** The other experiments were scored there after the freeze, for comparison only.
 
