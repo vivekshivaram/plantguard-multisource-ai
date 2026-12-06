@@ -228,8 +228,11 @@ notes(s, "demo");
 // 13. Limitations and next steps
 s = pres.addSlide({ masterName: "CONTENT" });
 title(s, "Limits and next steps", "What our results do not show yet");
-bullets(s, T.limitations, { x: 0.5, y: 1.4, w: 4.4, h: 3.7 }, 13);
-bullets(s, T.next_steps, { x: 5.2, y: 1.4, w: 4.3, h: 3.7 }, 13);
+[["Limits", T.limitations, 0.5], ["Next steps", T.next_steps, 5.15]].forEach(([head, items, x]) => {
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 1.4, w: 4.35, h: 2.75, fill: { color: LEAF_TINT }, line: { color: LEAF_TINT }, rectRadius: 0.08 });
+  s.addText(head, { x: x + 0.25, y: 1.55, w: 3.9, h: 0.45, fontFace: HEAD, fontSize: 20, bold: true, color: FOREST, margin: 0, isTextBox: true });
+  bullets(s, items, { x: x + 0.2, y: 2.15, w: 3.95, h: 1.9 }, 16);
+});
 notes(s, "limitations");
 
 // 14. Takeaways (STAR), the closing message after the limitations
