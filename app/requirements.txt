@@ -1,0 +1,7 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.11.0
+torchvision==0.26.0
+gradio>=6,<7
+Pillow>=9
+numpy>=1.24
+matplotlib>=3.8
