@@ -69,7 +69,7 @@
   "wild_stats": [
     {
       "value": "0.15",
-      "label": "E1, lab photos only: worse than guessing (0.17)",
+      "label": "E1, lab photos only: no better than guessing (≈0.17)",
       "color": "B85042"
     },
     {
@@ -91,20 +91,22 @@
   "confusion_figure": "results/figures/confusion_plantwild_E2.png",
   "error_points": [
     "Potato and tomato late blight are often mixed up: the same organism causes both, so the spots look alike",
-    "Many web photos are wrongly called apple scab (93 of 268 answers)",
+    "The model answers \"apple scab\" 93 times, but only 48 photos are apple scab (52 wrong answers)",
     "Likely reason: apple scab has the fewest training photos, so it gets the largest weight, and the highest share of web photos",
     "So the model may have learned \"web photo means apple scab\": a shortcut, not a disease sign"
   ],
   "gradcam_points": [
-    "Correct answers and most confident mistakes look at the disease spots",
-    "Unsure answers look at the background: 36% of their attention falls on the black bars, against 5% for correct ones. So low confidence is a useful warning"
+    "1–2 (correct): attention is on the scab spots",
+    "3 (confident mistake): the brown late-blight patch, upper right, is blue; attention sits on the stem junction next to it",
+    "4 (unsure, 37%): attention is on small red objects at the bottom right, not on the yellow lesions in the centre",
+    "So check where the model looks: when attention leaves the disease, the answer is unreliable"
   ],
   "demo_points": [
-    "Upload a leaf photo, or click an example",
+    "Upload or drop a leaf photo, or click an example: it is screened right away",
     "See the top 3 diseases and a Grad-CAM heat map",
     "Answers below 60% confidence are marked \"inconclusive\"",
-    "Private: the photo never leaves your device",
-    "huggingface.co/spaces/vivekingh/plantguard-leaf-disease"
+    "Clear removes the photo so you can try another",
+    "Private: the photo never leaves your device"
   ],
   "star": {
     "Situation": "Plant-disease models score 99% on lab photos but fail on real photos from other sources.",
@@ -113,16 +115,12 @@
     "Result": "Adding 416 real-world photos tripled the score on new web photos (0.15 to 0.48) with no loss on lab photos."
   },
   "limitations": [
-    "Small test sets (48 PlantDoc photos), so some scores are uncertain",
-    "We did not re-check PlantWild's labels ourselves",
-    "Each model was trained once, with short training",
-    "No \"healthy\" class: every photo gets one of six diseases"
+    "Small test sets: only 48 real-world (PlantDoc) test photos and 39–49 PlantWild photos per disease, so some scores are uncertain",
+    "No \"healthy\" class: every photo is labelled with one of the six diseases"
   ],
   "next_steps": [
-    "Collect more field photos, including our own phone photos",
-    "Add a \"healthy\" class and an \"unsure\" answer",
-    "Train longer, with several random seeds",
-    "Teach the model to ignore the background, for example by cutting out the leaf first"
+    "More training: train longer, with several random seeds",
+    "Ignore the background: teach the model to focus on the leaf, for example by cutting out the leaf first"
   ],
   "team": [
     {
@@ -157,7 +155,7 @@
     }
   ],
   "ai_note": "AI use: Anthropic's Claude helped write code, the report and these slides; the team directed and checked the work. Details in the report, Appendix E.",
-  "links": "Demo: huggingface.co/spaces/vivekingh/plantguard-leaf-disease   ·   Code: github.com/vivekshivaram/plantguard-multisource-ai",
+  "links": "Demo: vivekingh-plantguard-leaf-disease.static.hf.space   ·   Code: github.com/vivekshivaram/plantguard-multisource-ai",
   "references": [
     "Hughes, D. P., & Salathé, M. (2015). An open access repository of images on plant health to enable the development of mobile disease diagnostics. arXiv:1511.08060.",
     "Singh, D., et al. (2020). PlantDoc: A dataset for visual plant disease detection. CoDS-COMAD 2020, 249–253.",
@@ -171,19 +169,26 @@
   "notes": {
     "cover": "[Vivek Shivaram] Hi, we are Team 6: Vivek Shivaram, Smriti Shikha and Vivek Singh. Our project is PlantGuard. It asks a simple question: can a plant-disease model trained mostly on lab photos also work on real photos from somewhere else? And if not, what helps?",
     "problem": "[Vivek Shivaram] Plant diseases and pests destroy a large share of the world's food crops, so spotting them early matters. A phone app could help. But look at these two photos: both show tomato late blight. On the left is a lab photo from PlantVillage, with one leaf on a plain background. On the right is a real photo from the web, with a busy background. Models score over 99% on lab photos like the left one, but they often fail on photos like the right one. Our goal is a model that still works on photos from a new source.",
-    "sources": "[Vivek Shivaram] We used three datasets, each with one job. PlantVillage gives lab photos for training and testing. PlantDoc gives real-world web photos; we add them to training in experiments E2 to E4, and we also test on them. PlantWild gives new web photos that we used only once, as a final outside test. We kept the six diseases that all three datasets share, so the scores can be compared directly.",
+    "sources": "[Vivek Shivaram] We used three datasets, each with one job. PlantVillage gives lab photos: 3,841 for training, 690 for validation and 1,027 for testing. PlantDoc gives real-world web photos: 416 for training, 73 for validation and 48 for testing; we add them to training in experiments E2 to E4. PlantWild gives 268 new web photos that we used only once, as a final outside test, after the model was locked. We kept the six diseases that all three datasets share, so the scores can be compared directly.",
     "split": "[Vivek Shivaram] Splitting the data fairly was a big part of the work. PlantVillage often has several photos of the same leaf, and the web dataset has re-uploaded copies. If a copy is in training and another copy is in testing, the model has basically seen the answer, and the score looks too good. So we grouped copies using file fingerprints and visual fingerprints, and kept each group on one side of the split. We removed 990 photos with no clear leaf ID, 175 copies with conflicting labels, and 37 training copies of test photos. A separate check found zero copies left across the split.",
     "preprocess": "[Vivek Shivaram] Our photos came in very different sizes, from 115 to almost 6,000 pixels wide. So we turned every photo upright, made it colour, and resized it to 224 by 224 pixels without stretching, adding black bars instead. We kept dark and blurry photos on purpose, because real users take photos like that. For two experiments we also added random changes during training, such as crops, flips and colour changes, to imitate field conditions. Now Smriti will explain the models.",
     "modelling": "[Smriti Shikha] We had about 4,000 training photos, which is too few to train a deep network from scratch. So we used transfer learning: we start from a network already trained on over a million everyday photos, and adapt it to leaves. We ran four experiments and changed one thing at a time. E1 uses lab photos only. E2 adds the real-world PlantDoc photos. E3 adds augmentation. E4 uses a much smaller model, MobileNet, that suits phones. Training took 5 to 38 minutes per model on a laptop.",
     "validation": "[Smriti Shikha] To test fairly, we picked the model before looking at any test score. First, three-fold cross-validation: train on two parts of the data and test on the third, three times. Our rule, fixed in advance, was simple: the highest average score wins. Then we locked that model. After that, we scored the test set, and finally the PlantWild photos, only once. Our main score is macro F1, the average over the six diseases, so every disease counts equally. And we report lab photos and real-world photos separately.",
     "results": "[Smriti Shikha] Here are the results. On lab photos, all four models do very well, 0.96 to 0.99. But look at the real-world PlantDoc photos: the lab-only model E1 drops to 0.20. Adding real-world photos in E2 lifts it to 0.51. E2 had the best cross-validation score, so it is our chosen model. E3 and E4 look slightly higher on PlantDoc, but with only 48 photos, the confidence intervals show this could be chance.",
-    "wild": "[Smriti Shikha] This is our most important result. On 268 new web photos that the model had never seen, the lab-only model scored 0.15, which is worse than random guessing. Our chosen model, trained with real-world photos, scored 0.48. That is about three times better. Because we used PlantWild only once, after locking the model, this is a fair estimate. Still, 0.48 is not good enough for farmers to rely on alone. Now Vivek Singh will look at the errors.",
-    "errors": "[Vivek Singh] This table shows where the model goes wrong on PlantWild. Each row is the true disease. Two patterns stand out. First, potato and tomato late blight are mixed up, because the same organism causes both and the spots look alike. Second, many photos are wrongly called apple scab. Apple scab has the fewest training photos, so it gets the biggest weight, and it has the highest share of web photos. So the model may have learned a shortcut: web photo means apple scab.",
-    "gradcam": "[Vivek Singh] Grad-CAM shows which parts of the photo the model used. Red means most important. For correct answers, the model looks at the disease spots, which is good. Even many mistakes look at the spots, so the model sees the disease but picks the wrong crop. When the model is unsure, it often looks at the background instead. So low confidence is a useful warning sign.",
-    "demo": "[Vivek Singh] We deployed the model as a free web app on Hugging Face. You upload a leaf photo or pick an example. The app shows the top three diseases and a heat map. If confidence is below 60%, it says the result is inconclusive. The model runs inside your browser, so your photo never leaves your device. [Switch to the live demo here: click an example, then upload a photo.]",
-    "takeaways": "[Vivek Singh] To sum up. Situation: plant-disease models do great on lab photos but fail on real photos. Task: find what helps on new web photos. Action: a fair data split, four experiments, a model chosen by cross-validation, a one-time outside test, Grad-CAM checks and a web demo. Result: adding just 416 real-world photos tripled the score on new web photos, with no loss on lab photos.",
-    "limitations": "[Vivek Singh] Our work has limits. Some test sets are small, so some scores are uncertain. We did not re-check PlantWild's labels. Each model was trained once, with short training. And there is no healthy class. Next, we would collect more field photos, add healthy and unsure answers, train longer, and teach the model to ignore the background.",
+    "wild": "[Smriti Shikha] This is our most important result. On 268 new web photos that the model had never seen, the lab-only model scored 0.15, about the same as random guessing, which would score about 0.17. Our chosen model, trained with real-world photos, scored 0.48. That is about three times better. Because we used PlantWild only once, after locking the model, this is a fair estimate. Still, 0.48 is not good enough for farmers to rely on alone. Now Vivek Singh will look at the errors.",
+    "errors": "[Vivek Singh] This table shows where the model goes wrong on PlantWild. Each row is the true disease. Two patterns stand out. First, potato and tomato late blight are mixed up, because the same organism causes both and the spots look alike. Second, look at the first column: the model answers apple scab 93 times, but only 48 photos really are apple scab, so 52 of those answers are wrong. Apple scab has the fewest training photos, so it gets the biggest weight, and it has the highest share of web photos. So the model may have learned a shortcut: web photo means apple scab.",
+    "gradcam": "[Vivek Singh] Grad-CAM shows which parts of the photo the model used. The top row is the photo as the model sees it, and the bottom row is the same photo with the heat map: red means most important. In examples 1 and 2 the answers are correct and the red sits on the scab spots, which is what we want. Example 3 is a confident mistake: the disease is the brown patch on the upper-right leaflet, but that leaflet is blue. The model looked at the stem junction next to it and said apple scab with 100% confidence. Example 4 is an unsure answer, only 37%: the lesions are the yellow-brown patches in the middle, but the model looked at small red objects at the bottom right. So the heat map tells us when not to trust an answer, and that is why the demo calls low-confidence answers inconclusive.",
+    "demo": "[Vivek Singh] We deployed the model as a free web app on Hugging Face. You drop in a leaf photo or pick an example, and it is screened right away. The app shows the top three diseases and a heat map. If confidence is below 60%, it says the result is inconclusive, and the Clear button lets you try another photo. The model runs inside your browser, so your photo never leaves your device. Anyone can try it at vivekingh-plantguard-leaf-disease.static.hf.space. [Switch to the live demo here: click an example, then upload a photo.]",
+    "takeaways": "[Vivek Singh] So, to sum up. Situation: plant-disease models do great on lab photos but fail on real photos. Task: find what helps on new web photos. Action: a fair data split, four experiments, a model chosen by cross-validation, a one-time outside test, Grad-CAM checks and a web demo. Result: adding just 416 real-world photos tripled the score on new web photos, with no loss on lab photos.",
+    "limitations": "[Vivek Singh] Before we sum up, two limits. First, our real-world test sets are small: only 48 PlantDoc test photos and 39 to 49 PlantWild photos per disease, so some scores are uncertain. Second, there is no healthy class, so every photo is labelled with one of the six diseases. Next, we would train longer with several random seeds, and teach the model to ignore the background, for example by cutting out the leaf first.",
     "team": "[All three, about 15 seconds each] Each of us says one sentence about our own part. Vivek Shivaram: the datasets, the download pipeline and the duplicate checks. Smriti Shikha: model training, the four experiments, cross-validation and choosing the final model. Vivek Singh: the data split, testing, Grad-CAM, the web demo and the report. We also used an AI assistant, Claude, for code and writing, and we checked all of its work.",
-    "thanks": "[Vivek Singh] Thank you for watching. The demo and the code are at these links, and our main references are listed here."
-  }
+    "thanks": "[Vivek Singh] Thank you for watching. The demo and the code are at these links, and our main references are listed here.",
+    "recap": "[Vivek Singh] Before we look at the mistakes, here are the numbers behind them. Each row is one disease. Training is fairly balanced: each disease is 12 to 21 percent of the training photos, and the loss weights even this out. But real-world photos are a small part of every class, only 5 to 14 percent. Notice apple scab in the first row: it has the fewest training photos, 496, but the highest share of real-world photos, 14 percent. Keep that in mind for the next slide. Also, the real-world test set is small, only 5 to 10 PlantDoc photos per disease, so those scores are uncertain. PlantWild gives us 39 to 49 photos per disease."
+  },
+  "recap_points": [
+    "Training is fairly balanced across diseases (12–21% each), and loss weights even out the rest",
+    "Real-world photos are only 5–14% of each disease. Apple scab has the fewest photos (496) but the highest real-world share (14%)",
+    "Real-world test photos are few (5–10 per disease in PlantDoc), so those scores are uncertain; PlantWild has 39–49 per disease"
+  ],
+  "demo_url": "https://vivekingh-plantguard-leaf-disease.static.hf.space"
 }

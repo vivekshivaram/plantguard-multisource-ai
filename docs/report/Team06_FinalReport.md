@@ -121,7 +121,7 @@ Table: Macro F1 scores. CV is the average ± spread over the three folds; bracke
 
 ![Macro F1 for each experiment on each evaluation set. Error bars on the cross-validation bars show the spread across folds.](../../results/figures/macro_f1_comparison.png){width=68%}
 
-**Real-world training photos make the biggest difference.** The lab-only model (E1) scores 0.99 on lab photos but only 0.20 on PlantDoc and 0.15 on PlantWild. That is worse than random guessing, which would score about 0.17. Adding just 416 PlantDoc photos (E2):
+**Real-world training photos make the biggest difference.** The lab-only model (E1) scores 0.99 on lab photos but only 0.20 on PlantDoc and 0.15 on PlantWild. That is no better than random guessing, which would score about 0.17. Adding just 416 PlantDoc photos (E2):
 
 - raises the PlantDoc score by 0.31 (95% CI 0.17 to 0.44)
 - raises the PlantWild score by 0.33 (0.26 to 0.39)
@@ -139,7 +139,7 @@ So the small model gives up about 0.06 in score but is 2.6 times smaller and tra
 
 **Where the model goes wrong.** On the test set, the most common mistake is calling potato late blight "tomato late blight" (10 of 193 photos). The same organism, *Phytophthora infestans*, causes both, so the spots look alike and only the leaf shape tells the crops apart.
 
-On PlantWild (Figure 5, Appendix B), the model finds 85% of apple scab photos, but it also labels many other photos as apple scab, especially grape black rot and tomato late blight: 93 of its 268 answers are apple scab. Our training data offers a likely reason:
+On PlantWild (Figure 5, Appendix B), the model finds 85% of apple scab photos, but it answers apple scab 93 times for only 48 apple scab photos (52 wrong), mostly for grape black rot and tomato late blight. Our training data offers a likely reason:
 
 - apple scab has the fewest training photos (496), so it gets the largest loss weight (1.43, against 0.80 for grape)
 - apple scab has the largest share of web photos among its training photos (14%, against 5–11% for the others)
@@ -150,9 +150,9 @@ The model may have learned "this looks like a web photo, so it is probably apple
 
 - **Correct answers** focus on the disease spots.
 - **Confident mistakes** usually also look at the spots: the model sees the disease but picks the wrong crop.
-- **Unsure answers** on PlantDoc photos put 36% of their attention on the black padding on average, against 5% for correct ones. One correct but unsure answer looked mostly at mulch on the ground.
+- **Unsure answers** on the 2 unsure PlantDoc photos put 36% of their attention on the black padding on average, against 5% for the 3 correct ones. One correct but unsure answer looked mostly at mulch on the ground.
 
-So low confidence is a useful warning sign. That is why the demo calls any answer below 60% confidence "inconclusive".
+The sample is small, but it suggests low confidence is a warning sign, which is why the demo calls answers below 60% "inconclusive".
 
 ![Grad-CAM heat maps for E2 on test photos (red = areas that most influenced the answer).](../../results/figures/gradcam_strip.png){width=92%}
 
@@ -172,7 +172,7 @@ So low confidence is a useful warning sign. That is why the demo calls any answe
 
 # Conclusion
 
-High accuracy on lab photos does not carry over to real-world photos: our lab-only model scored 0.99 on lab photos but worse than chance on new web photos. Adding a few hundred real-world photos to training tripled the score on those web photos (0.15 to 0.48) with no loss on lab photos. With our limited training time, augmentation and a smaller model did not add further gains.
+High accuracy on lab photos does not carry over to real-world photos: our lab-only model scored 0.99 on lab photos but no better than chance on new web photos. Adding a few hundred real-world photos to training tripled the score on those web photos (0.15 to 0.48) with no loss on lab photos. With our limited training time, augmentation and a smaller model did not add further gains.
 
 A score of 0.48 is not good enough for farmers to rely on without help. Next steps:
 
@@ -181,7 +181,7 @@ A score of 0.48 is not good enough for farmers to rely on without help. Next ste
 - train longer, with several random seeds
 - teach the model to ignore the background, for example by first cutting out the leaf
 
-Live demo: <https://huggingface.co/spaces/vivekingh/plantguard-leaf-disease>. Code: <https://github.com/vivekshivaram/plantguard-multisource-ai>.
+Live demo: <https://vivekingh-plantguard-leaf-disease.static.hf.space>. Code: <https://github.com/vivekshivaram/plantguard-multisource-ai>.
 
 \newpage
 
@@ -238,7 +238,7 @@ Zhou, B., Khosla, A., Lapedriza, A., Oliva, A., & Torralba, A. (2016). Learning 
 - **Configuration and results:**
   - `configs/final_experiments.json` holds all hyper-parameters and the pre-registered selection rule.
   - Every number in this report is read from `results/`: `comparison.csv`, `evaluation/*.csv`, `evaluation/bootstrap_ci.csv` and `selection.json`.
-- **Demo:** <https://huggingface.co/spaces/vivekingh/plantguard-leaf-disease>.
+- **Demo:** <https://vivekingh-plantguard-leaf-disease.static.hf.space>.
   - Hugging Face no longer hosts Gradio apps for free, so the public demo is a static page. The frozen E2 model, exported to ONNX, runs in the browser.
   - A local Gradio version is in `app/app.py`.
   - `scripts/export_web_demo.py` checks that the browser model reproduces the PyTorch probabilities and Grad-CAM maps to within $2\times10^{-5}$.

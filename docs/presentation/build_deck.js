@@ -83,21 +83,25 @@ notes(s, "problem");
 s = pres.addSlide({ masterName: "CONTENT" });
 title(s, "Three sources, six shared diseases", "Each dataset has one job");
 const roles = [
-  ["PlantVillage", "Lab photos", "Training and testing", "5,558 used"],
-  ["PlantDoc", "Real-world web photos", "Training (E2-E4) and testing", "537 used"],
-  ["PlantWild", "New web photos", "Final outside test, used once", "268 used"],
+  ["PlantVillage", "Lab photos", [["Training", "3,841"], ["Validation", "690"], ["Test", "1,027"], ["Total", "5,558"]]],
+  ["PlantDoc", "Real-world web photos", [["Training (E2-E4)", "416"], ["Validation", "73"], ["Test", "48"], ["Total", "537"]]],
+  ["PlantWild", "New web photos", [["Outside test only", "268"], ["used once, after the", ""], ["model was locked", ""]]],
 ];
-roles.forEach(([name, kind, role, n], i) => {
+roles.forEach(([name, kind, rows], i) => {
   const x = 0.5 + i * 3.1;
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 1.45, w: 2.8, h: 2.1, fill: { color: i === 2 ? "FFF3D6" : LEAF_TINT }, line: { color: i === 2 ? "FFF3D6" : LEAF_TINT }, rectRadius: 0.08 });
-  s.addText(name, { x: x + 0.2, y: 1.6, w: 2.4, h: 0.45, fontFace: HEAD, fontSize: 20, bold: true, color: FOREST, margin: 0, isTextBox: true });
-  s.addText(kind, { x: x + 0.2, y: 2.08, w: 2.4, h: 0.35, fontSize: 13, color: INK, fontFace: BODY, margin: 0, isTextBox: true });
-  s.addText(role, { x: x + 0.2, y: 2.45, w: 2.4, h: 0.55, fontSize: 13, bold: true, color: INK, fontFace: BODY, margin: 0, isTextBox: true });
-  s.addText(n + " photos", { x: x + 0.2, y: 3.05, w: 2.4, h: 0.35, fontSize: 12, color: MUTED, fontFace: BODY, margin: 0, isTextBox: true });
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 1.4, w: 2.8, h: 2.35, fill: { color: i === 2 ? "FFF3D6" : LEAF_TINT }, line: { color: i === 2 ? "FFF3D6" : LEAF_TINT }, rectRadius: 0.08 });
+  s.addText(name, { x: x + 0.2, y: 1.52, w: 2.4, h: 0.42, fontFace: HEAD, fontSize: 20, bold: true, color: FOREST, margin: 0, isTextBox: true });
+  s.addText(kind, { x: x + 0.2, y: 1.95, w: 2.4, h: 0.3, fontSize: 13, color: INK, fontFace: BODY, margin: 0, isTextBox: true });
+  rows.forEach(([label, n], r) => {
+    const y = 2.37 + r * 0.32, total = label === "Total", note = n === "";
+    if (total) s.addShape(pres.shapes.LINE, { x: x + 0.2, y: y - 0.02, w: 2.4, h: 0, line: { color: "B9C8B3", width: 0.75 } });
+    s.addText(label, { x: x + 0.2, y, w: 1.75, h: 0.3, fontSize: note ? 11 : 13, bold: total, italic: note, color: note ? MUTED : INK, fontFace: BODY, margin: 0, isTextBox: true });
+    if (!note) s.addText(n, { x: x + 1.85, y, w: 0.75, h: 0.3, fontSize: 13, bold: total || i === 2, color: INK, fontFace: BODY, align: "right", margin: 0, isTextBox: true });
+  });
 });
 s.addText("Apple scab  ·  Grape black rot  ·  Potato early blight  ·  Potato late blight  ·  Tomato early blight  ·  Tomato late blight",
-  { x: 0.5, y: 3.8, w: 9, h: 0.4, fontSize: 13, color: INK, fontFace: BODY, align: "center", margin: 0, isTextBox: true });
-s.addText(T.question, { x: 0.5, y: 4.3, w: 9, h: 0.6, fontSize: 14, italic: true, color: FOREST, fontFace: BODY, align: "center", margin: 0, isTextBox: true });
+  { x: 0.5, y: 3.92, w: 9, h: 0.35, fontSize: 13, color: INK, fontFace: BODY, align: "center", margin: 0, isTextBox: true });
+s.addText(T.question, { x: 0.5, y: 4.35, w: 9, h: 0.6, fontSize: 14, italic: true, color: FOREST, fontFace: BODY, align: "center", margin: 0, isTextBox: true });
 notes(s, "sources");
 
 // 4. Data quality and leakage-safe split
@@ -161,6 +165,40 @@ T.wild_stats.forEach((st, i) => stat(s, 0.5 + i * 3.05, 1.5, 2.85, st.value, st.
 bullets(s, T.wild_points, { x: 0.5, y: 3.1, w: 9, h: 2.0 }, 14);
 notes(s, "wild");
 
+// 9b. Data recap (numbers per disease) before the error analysis
+s = pres.addSlide({ masterName: "CONTENT" });
+title(s, "The numbers behind the results", "Photos per disease in each set.  PV = PlantVillage (lab photos), PD = PlantDoc (real-world photos)");
+{
+  const split = JSON.parse(fs.readFileSync(R("results/data/split_summary.json"), "utf8")).counts;
+  const wild = JSON.parse(fs.readFileSync(R("results/evaluation/plantwild/E5_run_record.json"), "utf8")).class_counts;
+  const n = (set, src, cls) => split[`${set}|${src}|${cls}`] || 0;
+  const NAMES = { Apple___Apple_scab: "Apple scab", Grape___Black_rot: "Grape black rot", Potato___Early_blight: "Potato early blight",
+    Potato___Late_blight: "Potato late blight", Tomato___Early_blight: "Tomato early blight", Tomato___Late_blight: "Tomato late blight" };
+  const fmt = (v) => v.toLocaleString("en-US");
+  const classes = Object.keys(NAMES);
+  const train = classes.map((c) => n("train", "plantvillage", c) + n("train", "plantdoc", c));
+  const trainTotal = train.reduce((a, b) => a + b, 0);
+  const head = ["Disease", "Training\n(PV + PD)", "% of\ntraining", "Real-world %\n(PD ÷ training)", "Validation\n(PV + PD)", "Test\n(PV + PD)", "Outside test\n(PlantWild)"];
+  const body = classes.map((c, i) => {
+    const pd = n("train", "plantdoc", c);
+    return [NAMES[c], fmt(train[i]), (100 * train[i] / trainTotal).toFixed(1) + "%", (100 * pd / train[i]).toFixed(0) + "%",
+      fmt(n("validation", "plantvillage", c) + n("validation", "plantdoc", c)),
+      fmt(n("test_public", "plantvillage", c) + n("test_public", "plantdoc", c)), fmt(wild[c] || 0)];
+  });
+  const sum = (set) => classes.reduce((a, c) => a + n(set, "plantvillage", c) + n(set, "plantdoc", c), 0);
+  const pdTotal = classes.reduce((a, c) => a + n("train", "plantdoc", c), 0);
+  const total = ["Total", fmt(trainTotal), "100%", (100 * pdTotal / trainTotal).toFixed(0) + "%", fmt(sum("validation")),
+    fmt(sum("test_public")), fmt(Object.values(wild).reduce((a, b) => a + b, 0))];
+  const rows = [head, ...body, total].map((r, i) => r.map((cell, j) => ({ text: cell, options: {
+    bold: i === 0 || i === body.length + 1 || (i === 1 && (j === 1 || j === 3)),
+    color: i === 0 ? WHITE : INK, fill: { color: i === 0 ? FOREST : (i === body.length + 1 ? "E3ECDD" : (i % 2 ? WHITE : "F4F7F1")) },
+    align: j === 0 ? "left" : "right", fontSize: 12, fontFace: BODY } })));
+  s.addTable(rows, { x: 0.5, y: 1.3, w: 9, colW: [1.9, 1.05, 0.95, 1.5, 1.15, 1.05, 1.4], rowH: [0.5, 0.28, 0.28, 0.28, 0.28, 0.28, 0.28, 0.28],
+    border: { type: "solid", color: "DDE5D6", pt: 0.75 } });
+}
+bullets(s, T.recap_points, { x: 0.5, y: 4.02, w: 9, h: 1.15 }, 12);
+notes(s, "recap");
+
 // 10. Error analysis
 s = pres.addSlide({ masterName: "CONTENT" });
 title(s, "Where the model goes wrong", T.error_subtitle);
@@ -170,19 +208,34 @@ notes(s, "errors");
 
 // 11. Grad-CAM
 s = pres.addSlide({ masterName: "CONTENT" });
-title(s, "Grad-CAM: where is the model looking?", "Red = the parts of the photo that most influenced the answer");
-image(s, "results/figures/gradcam_strip.png", 0.4, 1.3, 9.2, 2.6);
-bullets(s, T.gradcam_points, { x: 0.5, y: 4.0, w: 9, h: 1.1 }, 13);
+title(s, "Grad-CAM: where is the model looking?", "Top: the photo the model sees. Bottom: where it looked (red = most influence)");
+image(s, "results/figures/gradcam_pairs.png", 0.3, 1.25, 6.55, 3.85);
+bullets(s, T.gradcam_points, { x: 7.0, y: 1.3, w: 2.65, h: 3.8 }, 12);
 notes(s, "gradcam");
 
 // 12. Demo
 s = pres.addSlide({ masterName: "CONTENT" });
 title(s, "Live demo: PlantGuard web app", "Free on Hugging Face; the model runs inside your browser");
-image(s, "results/figures/demo_screenshot.png", 0.5, 1.35, 5.6, 3.75);
-bullets(s, T.demo_points, { x: 6.3, y: 1.4, w: 3.2, h: 3.6 }, 13);
+image(s, "results/figures/demo_screenshot.png", 0.5, 1.3, 5.6, 3.3);
+bullets(s, T.demo_points, { x: 6.3, y: 1.35, w: 3.2, h: 3.25 }, 13);
+s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.5, y: 4.7, w: 9.0, h: 0.42, fill: { color: LEAF_TINT }, line: { color: LEAF_TINT }, rectRadius: 0.08 });
+s.addText([
+  { text: "Try it live:  ", options: { bold: true, color: INK } },
+  { text: T.demo_url, options: { color: FOREST, underline: { style: "sng" }, hyperlink: { url: T.demo_url, tooltip: "Open the live demo" } } },
+], { x: 0.65, y: 4.7, w: 8.7, h: 0.42, fontSize: 14, fontFace: BODY, valign: "middle", align: "center", margin: 0, isTextBox: true });
 notes(s, "demo");
 
-// 13. Takeaways (STAR)
+// 13. Limitations and next steps
+s = pres.addSlide({ masterName: "CONTENT" });
+title(s, "Limits and next steps", "What our results do not show yet");
+[["Limits", T.limitations, 0.5], ["Next steps", T.next_steps, 5.15]].forEach(([head, items, x]) => {
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 1.4, w: 4.35, h: 2.75, fill: { color: LEAF_TINT }, line: { color: LEAF_TINT }, rectRadius: 0.08 });
+  s.addText(head, { x: x + 0.25, y: 1.55, w: 3.9, h: 0.45, fontFace: HEAD, fontSize: 20, bold: true, color: FOREST, margin: 0, isTextBox: true });
+  bullets(s, items, { x: x + 0.2, y: 2.15, w: 3.95, h: 1.9 }, 16);
+});
+notes(s, "limitations");
+
+// 14. Takeaways (STAR), the closing message after the limitations
 s = pres.addSlide({ masterName: "CONTENT" });
 title(s, "Summary", "Situation, task, action, result");
 ["Situation", "Task", "Action", "Result"].forEach((k, i) => {
@@ -192,13 +245,6 @@ title(s, "Summary", "Situation, task, action, result");
   s.addText(T.star[k], { x: 2.3, y, w: 7.2, h: 0.8, fontSize: 13, color: INK, valign: "middle", fontFace: BODY, margin: 0, isTextBox: true });
 });
 notes(s, "takeaways");
-
-// 14. Limitations and next steps
-s = pres.addSlide({ masterName: "CONTENT" });
-title(s, "Limits and next steps", "What our results do not show yet");
-bullets(s, T.limitations, { x: 0.5, y: 1.4, w: 4.4, h: 3.7 }, 13);
-bullets(s, T.next_steps, { x: 5.2, y: 1.4, w: 4.3, h: 3.7 }, 13);
-notes(s, "limitations");
 
 // 15. Teamwork
 s = pres.addSlide({ masterName: "CONTENT" });

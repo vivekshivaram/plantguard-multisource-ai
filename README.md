@@ -4,7 +4,7 @@ Combine controlled and real-world leaf images to evaluate crop-disease classifie
 
 ## AAI-521 Final Project (Team 6): Six-Class Cross-Source Study
 
-**Team:** Vivek Shivaram, Smriti Shikha, Vivek Singh. **Live demo:** [https://huggingface.co/spaces/vivekingh/plantguard-leaf-disease](https://huggingface.co/spaces/vivekingh/plantguard-leaf-disease)
+**Team:** Vivek Shivaram, Smriti Shikha, Vivek Singh. **Live demo:** [https://vivekingh-plantguard-leaf-disease.static.hf.space](https://vivekingh-plantguard-leaf-disease.static.hf.space)
 
 The final course project trains and evaluates classifiers on the **six diseases shared by all three image sources** (apple scab, grape black rot, potato early/late blight, tomato early/late blight):
 
@@ -25,7 +25,7 @@ It asks whether adding real-world training images and field-condition augmentati
 
 **Key findings:**
 - **Adding PlantDoc web photos (E1 → E2)** raised macro F1 on PlantDoc test images from 0.20 to 0.51 (paired bootstrap difference +0.31, 95% CI 0.17–0.44) and on PlantWild from 0.15 to 0.48 (+0.33, CI 0.26–0.39). It did this without losing PlantVillage accuracy.
-- **A model trained only on lab photos (E1)** scores 0.99 on lab photos but falls below chance (about 0.17) on independent web photos.
+- **A model trained only on lab photos (E1)** scores 0.99 on lab photos but is no better than chance (about 0.17) on independent web photos.
 - **Augmentation (E3) and the smaller MobileNet (E4)** did not beat E2 in CV under the short 10-epoch schedule. Their higher PlantDoc-test scores fall within the noise of the 48-image set.
 - **PlantWild is only E2's primary (E5) result.** The other experiments were scored there after the freeze, for comparison only.
 
@@ -64,7 +64,7 @@ To check the code without long training, run `.venv/bin/python scripts/run_exper
 | Leakage-safe split | `src/plant_health/subset_split.py` | `splits.csv`, `results/data/split_summary.json` |
 | Training (transfer learning) | `src/plant_health/modeling.py`, `configs/final_experiments.json` | `models/E#/best.pt`, `results/training/`, `results/cv/`, `results/selection.json` |
 | Metrics | `src/plant_health/metrics.py` | `results/evaluation/` |
-| Grad-CAM | `src/plant_health/gradcam.py` | `results/figures/gradcam_gallery.png` |
+| Grad-CAM | `src/plant_health/gradcam.py` | `results/figures/gradcam_gallery.png` (16 cases), `gradcam_strip.png` (report), `gradcam_pairs.png` (slides: photo above heat map); notes in `results/evaluation/gradcam_review.csv` |
 | Notebooks (report appendix) | `notebooks/01_data_eda.ipynb`, `02_training_and_cv.ipynb`, `03_evaluation.ipynb` | executed, with outputs |
 | Demo app (local) | `app/app.py` (Gradio) | http://127.0.0.1:7860 |
 | Demo app (deployed) | `scripts/export_web_demo.py`, `app/web/index.html` | static Hugging Face Space: the model runs in the browser with ONNX Runtime Web |

@@ -69,8 +69,8 @@ The final course project ran on the **six-class subset**. The unchecked items ab
 | Public test, per source | Done | `results/evaluation/public_test_metrics.csv` and per-experiment predictions, per-class tables, confusion matrices and top confusions |
 | E1–E4 comparison | Done | `results/comparison.csv` / `.md`, `results/figures/macro_f1_comparison.png`, bootstrap CIs in `results/evaluation/bootstrap_ci.csv` |
 | E5: PlantWild, run once | Done | Run record `results/evaluation/plantwild/E5_run_record.json`: 268 images, quarantines excluded, checkpoint and manifest hashes verified. No PlantWild-derived images are published (CC BY-NC-ND) |
-| Grad-CAM (correct / incorrect / uncertain) | Done | `results/figures/gradcam_gallery.png`; reviewer notes in `results/evaluation/gradcam_review.csv` (AI-assisted, labelled as such) |
-| Demo | Done | Live static Space: https://huggingface.co/spaces/vivekingh/plantguard-leaf-disease. The browser model is exported by `scripts/export_web_demo.py`; a local Gradio app is in `app/app.py` |
+| Grad-CAM (correct / incorrect / uncertain) | Done | `results/figures/gradcam_gallery.png`, plus `gradcam_pairs.png` (each photo above its heat map, used on the slides); reviewer notes in `results/evaluation/gradcam_review.csv` (AI-assisted, labelled as such) |
+| Demo | Done | Live app: https://vivekingh-plantguard-leaf-disease.static.hf.space. The browser model is exported by `scripts/export_web_demo.py`; a local Gradio app is in `app/app.py` |
 | Report and slides | Done | `docs/report/Team06_FinalReport.pdf`, `docs/presentation/Team06_Presentation-Slides.pptx` |
 | Gate approvals | Automated | Gates 1–3 were checked by an automated review agent authorised by Vivek Singh (`docs/gate_reviews/`), not by human sign-off |
 
