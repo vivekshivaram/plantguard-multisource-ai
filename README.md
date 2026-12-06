@@ -41,39 +41,22 @@ uv pip install --python .venv/bin/python -e ".[project]"
 
 .venv/bin/python scripts/subset_download.py        # 1. six classes from pinned PlantVillage/PlantDoc (~105 MB, <1 min)
 .venv/bin/python scripts/subset_split.py           # 2. leakage-safe train/val/test + 3 CV folds, with checks
+.venv/bin/jupyter nbconvert --to notebook --execute --inplace notebooks/01_data_eda.ipynb   # 2b. EDA notebook
 .venv/bin/python scripts/run_experiments.py --final --cv --select   # 3. train E1-E4, CV, freeze best (~2-3 h on Apple M1)
 .venv/bin/python scripts/evaluate_models.py --public               # 4a. public test metrics
 .venv/bin/python scripts/evaluate_models.py --external             # 4b. one-time PlantWild evaluation (needs gate 3; see note)
 .venv/bin/python scripts/evaluate_models.py --gradcam --summary    # 4c. Grad-CAM, tables, figures
 .venv/bin/python scripts/evaluate_models.py --bootstrap            # 4d. 95% bootstrap CIs, paired differences
+.venv/bin/jupyter nbconvert --to notebook --execute --inplace notebooks/02_*.ipynb notebooks/03_*.ipynb   # 4e. training and evaluation notebooks
 .venv/bin/python app/app.py                                        # 5a. local Gradio demo on http://127.0.0.1:7860
 .venv/bin/python scripts/export_web_demo.py                        # 5b. ONNX export for the browser demo (app/web/)
 ```
 
 **Note on step 4b:** the PlantWild evaluation is allowed to run only once. Its run record, `results/evaluation/plantwild/E5_run_record.json`, is committed, so on a fresh clone the script will refuse to run again. That is intended, and the committed results are the official ones. `run_experiments.py --select` likewise refuses to replace the frozen `results/selection.json` unless you pass `--force`.
 
+The notebooks train nothing. They read the saved files and present the results with charts, and they are committed with outputs, so they can be read on GitHub without running them. To open them interactively, run `.venv/bin/jupyter lab notebooks/`.
+
 To check the code without long training, run `.venv/bin/python scripts/run_experiments.py --final --only E1 --smoke`. It does a 1+1-epoch run on a small sample.
-
-### Notebooks: when to run them
-
-The scripts above do the work and write everything to `results/`. The notebooks do not train anything. They read the saved files and present them with charts and short explanations, as the report's appendix. They are committed with outputs, so you can read them on GitHub without running anything.
-
-| Notebook | Shows | Needs first | Run time |
-|---|---|---|---|
-| `01_data_eda.ipynb` | Sources, image sizes, class balance, quality flags, duplicates, the split | Steps 1–2 (downloaded data and `splits.csv`) | < 1 min |
-| `02_training_and_cv.ipynb` | Training curves, CV table, how E2 was selected | Committed `results/` (or rerun after step 3) | seconds |
-| `03_evaluation.ipynb` | Test and PlantWild metrics, per-class F1, confusion matrices, Grad-CAM | Committed `results/` (or rerun after step 4) | seconds |
-
-**When to run them:**
-- **01:** after step 2.
-- **02 and 03:** at any time, because they use the committed results.
-
-To refresh them after re-running the pipeline, open them interactively or re-execute them in place:
-
-```bash
-.venv/bin/jupyter lab notebooks/                     # open interactively (uses the venv's Python)
-.venv/bin/jupyter nbconvert --to notebook --execute --inplace notebooks/*.ipynb   # re-run all, saving outputs
-```
 
 | Step | Code | Output |
 |---|---|---|
