@@ -1,0 +1,66 @@
+{
+  "rule": "Choose the experiment with the highest mean 3-fold CV macro F1 on held-out folds (both sources). Ties within 0.005 go to the higher mean PlantDoc macro F1. Public test and PlantWild results are never used for selection.",
+  "cv_macro_f1_mean_std": {
+    "E1": {
+      "all": [
+        0.9184999999999999,
+        0.005028584956691757
+      ],
+      "plantdoc": [
+        0.2657333333333333,
+        0.03018965974560753
+      ],
+      "plantvillage": [
+        0.9884000000000001,
+        0.0030232432915662266
+      ]
+    },
+    "E2": {
+      "all": [
+        0.949,
+        0.0014306175822583085
+      ],
+      "plantdoc": [
+        0.5892333333333334,
+        0.02258396678078402
+      ],
+      "plantvillage": [
+        0.9894666666666666,
+        0.0022305953365762453
+      ]
+    },
+    "E3": {
+      "all": [
+        0.8984,
+        0.00809979423606966
+      ],
+      "plantdoc": [
+        0.5422666666666666,
+        0.03796633011264352
+      ],
+      "plantvillage": [
+        0.9373,
+        0.008217461083976392
+      ]
+    },
+    "E4": {
+      "all": [
+        0.8868333333333333,
+        0.007430717028359748
+      ],
+      "plantdoc": [
+        0.4463,
+        0.006778397057318691
+      ],
+      "plantvillage": [
+        0.9337,
+        0.008062671186813114
+      ]
+    }
+  },
+  "selected": "E2",
+  "checkpoint": "models/E2/best.pt",
+  "checkpoint_sha256": "d76a5b6ec98bd8bfb6efebf32b10a056500710e53c74e03e558257a3e6af24d4",
+  "frozen_at": "2026-12-06T04:01:39+0530",
+  "note": "Frozen before public-test and PlantWild evaluation; neither may change this choice."
+}

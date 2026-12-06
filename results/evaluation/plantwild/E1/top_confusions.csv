@@ -1,0 +1,11 @@
+true,predicted,count
+Grape___Black_rot,Apple___Apple_scab,26
+Tomato___Early_blight,Apple___Apple_scab,21
+Tomato___Late_blight,Apple___Apple_scab,20
+Potato___Late_blight,Apple___Apple_scab,19
+Potato___Early_blight,Apple___Apple_scab,19
+Tomato___Late_blight,Tomato___Early_blight,18
+Potato___Late_blight,Tomato___Early_blight,12
+Potato___Early_blight,Tomato___Early_blight,12
+Potato___Early_blight,Grape___Black_rot,11
+Grape___Black_rot,Tomato___Early_blight,11
