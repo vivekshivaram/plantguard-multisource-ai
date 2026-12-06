@@ -68,3 +68,17 @@
 - [ ] Keep the PlantWild v2 external set outside training, selection, threshold, and augmentation decisions. Use only a reviewed E5 release, never the entire candidate CSV, which includes quarantines. Any later development needs a new evaluation design; no detected match does not establish provenance independence.
 
 **Deliverables:** signed freeze record and accepted evaluation handoff. **Acceptance:** Engineer 3 can reproduce inference from fixed artifacts; G6 authorizes one-time E5, and G7 remains pending actual result review.
+## Final-project status (six-class subset, 2026-12-06)
+
+The final course project ran on a smaller **six-class subset** (the diseases shared by PlantVillage, PlantDoc and PlantWild) instead of the full pipeline above. The unchecked items above still describe the full-dataset plan; this section records what was actually done for the submission.
+
+| Item | Status | Evidence |
+|---|---|---|
+| Splits accepted | Done | Leakage-safe subset split, 0 violations (`results/data/split_summary.json`). Gate 1 review PASS (`docs/gate_reviews/gate1_data_and_training_config.md`) |
+| Preprocessing | Done | EXIF orientation, RGB, aspect-preserving pad to 224, ImageNet normalisation (`src/plant_health/modeling.py`). Quality-flagged images (149) were kept on purpose |
+| Training rules fixed before training | Done | `configs/final_experiments.json`: architectures, augmentation, seed 42, stopping, and the CV selection rule |
+| E1–E4 trained | Done | `models/E#/best.pt` (not committed); `results/training/experiment_registry.csv` and `E#_history.csv` |
+| 3-fold group CV and selection | Done | `results/cv/cv_metrics.csv`; `results/selection.json` selects E2, frozen 2026-12-06 04:01 +05:30 with checkpoint SHA-256. Gate 2 review PASS |
+| Release for external evaluation | Done | Gate 3 review PASS (`docs/gate_reviews/gate3_external_release.md`) |
+
+Contribution: Smriti Shikha (training setup, E1–E4, cross-validation and model selection). The runs were executed with an AI coding assistant; see the README's AI-assistance disclosure.

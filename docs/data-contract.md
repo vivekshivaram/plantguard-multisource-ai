@@ -107,3 +107,19 @@ Implemented preprocessing preserves every input column and adds `processed_path`
 Each experiment records its ID, source selection, dataset/manifest version, seed, hyperparameters, architecture/weight version, preprocessing/augmentation configuration, stopping rules, execution time, checkpoint, and history. Evaluation retains prediction-level evidence and reports accuracy, macro F1, balanced accuracy, per-class precision/recall, class support, confusion matrices, and separate source results. Define handling for unsupported classes and undefined metrics; use `MISSING` for unavailable results, never synthetic substitutes.
 
 Every handoff records producer, accepting owner, date, artifact versions/checksums, gate decisions, unresolved blockers, and authorized storage/access location. Large or private artifacts remain outside Git but must be durably retained. See the [master gates](../Plan%20Plan.md) and the [Engineer 1](engineer-1-plan.md), [Engineer 2](engineer-2-plan.md), and [Engineer 3](engineer-3-plan.md) checklists.
+## Six-Class Subset (Final Course Project)
+
+The final course project uses a separate, smaller manifest set under `data/manifests/subset/`, built by `scripts/subset_download.py` and `scripts/subset_split.py`. The full-dataset contract above is not changed.
+
+- **Classes:** the six diseases shared by all three sources, with PlantVillage names as the standard labels (`src/plant_health/subset_data.py: CLASSES`).
+- **Pinned sources:** PlantVillage HF revision `9e97599868962bd0079b8db4b7f1efa9185fa1e7` and PlantDoc commit `5467f6012d78d1c446145d5f582da6096f852ae8`. Each file is CRC/Git-hash verified; provenance is in `data/raw/subset/*/provenance/files.csv`.
+- **Grouping:** PlantVillage leaf IDs, plus exact (SHA-256) and near-duplicate (pHash Hamming ≤ 6) links across sources, merged with union-find.
+- **Exclusions:**
+  - `plantvillage_missing_leaf_id` (990)
+  - `duplicate_group_label_conflict` (175)
+  - `duplicate_of_test_image` (37), resolved holdout-first
+- **Splits:**
+  - original test partitions → `test_public`
+  - remaining groups → train/validation (~85/15) and 3 CV folds, stratified by (source, class)
+- **Quality-flagged images are kept.** The 149 images flagged dark, blurry, small, over-exposed, grayscale or possible-crop remain in every split. Field photos are imperfect, and removing them would make evaluation unrealistically easy. Flags remain in `quality_flags` for analysis.
+- **PlantWild:** the 268 non-quarantined candidates from the reviewed sample are scored once by `scripts/evaluate_models.py --external`. Originals and resized caches stay under ignored `data/` paths, and only aggregate CSV/JSON results and confusion-matrix figures are written to `results/`.
