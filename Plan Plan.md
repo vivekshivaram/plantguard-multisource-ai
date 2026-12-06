@@ -2,7 +2,7 @@
 
 **Purpose:** Combine controlled and real-world plant-leaf images, train robust classifiers, and evaluate the frozen final model on a separate website-sourced dataset. Original smartphone photography is no longer required; website provenance independence is not assumed.
 
-Use the existing system Python 3.11.5 without a virtual environment. This setup scope excludes tests, CI test jobs, and Git initialization/commits. See the [README](README.md) for command discovery and the overall delivery checklist.
+Run all Python commands inside the project virtual environment (`.venv`, Python 3.11); see the [README](README.md) for setup and commands.
 
 ## 1. Scope and Success Criteria
 
