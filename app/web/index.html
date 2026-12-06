@@ -81,7 +81,6 @@
       <div class="status" style="margin-top:12px">Or try a public test image (chosen by a fixed rule, not by model output):</div>
       <div class="examples" id="examples"></div>
       <div class="row">
-        <button class="btn" id="run" disabled>Screen leaf</button>
         <button class="btn secondary" id="clear" disabled>Clear</button>
         <span class="status" id="status">Loading model…</span>
       </div>
@@ -135,7 +134,7 @@ async function init() {
     ort.env.wasm.numThreads = Math.min(4, navigator.hardwareConcurrency || 1);
     session = await ort.InferenceSession.create("model.onnx", { executionProviders: ["wasm"] });
     setStatus("Model ready.");
-    if (current) $("run").disabled = false;
+    if (current) await run();  // a photo chosen while the model was loading is screened now
     const auto = new URLSearchParams(location.search).get("example");
     if (auto && examples.includes(auto)) { await loadUrl(`examples/${auto}`); await run(); }  // only known example names
   } catch (error) {
@@ -147,7 +146,7 @@ function loadUrl(url) {
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => {
-      current = image; showPreview(url); $("run").disabled = !session; $("clear").disabled = false; resolve();
+      current = image; showPreview(url); $("clear").disabled = false; resolve();
     };
     image.onerror = () => reject(new Error("Could not read that image."));
     image.src = url;
@@ -173,7 +172,7 @@ function loadFile(file) {
   if (objectUrl) URL.revokeObjectURL(objectUrl);
   objectUrl = URL.createObjectURL(file);
   resetResults();
-  loadUrl(objectUrl).catch((e) => setStatus(e.message));
+  loadUrl(objectUrl).then(run).catch((e) => setStatus(e.message));  // screen as soon as the photo loads
 }
 
 // Empty the prediction panel (bars, verdict and both canvases).
@@ -194,7 +193,6 @@ function clearPhoto() {
   $("drop").replaceChildren(hint);
   $("file").value = "";
   resetResults();
-  $("run").disabled = true;
   $("clear").disabled = true;
   setStatus(session ? "Model ready." : "Loading model…");
 }
@@ -267,8 +265,8 @@ function drawHeat(pixels, cams, cls, size) {
 }
 
 async function run() {
-  if (!session || !current) return;
-  $("run").disabled = true;
+  if (!session) { setStatus("Loading model… the photo will be screened when it is ready."); return; }
+  if (!current) return;
   setStatus("Running…");
   const started = performance.now();
   const size = meta.image_size;
@@ -293,7 +291,6 @@ async function run() {
   }
   drawHeat(pixels, result.cams, top, size);
   setStatus(`Done in ${Math.round(performance.now() - started)} ms.`);
-  $("run").disabled = false;
 }
 
 $("drop").onclick = () => $("file").click();
@@ -302,7 +299,6 @@ $("file").onchange = (e) => { loadFile(e.target.files[0]); e.target.value = ""; 
 $("drop").ondragover = (e) => { e.preventDefault(); $("drop").classList.add("over"); };
 $("drop").ondragleave = () => $("drop").classList.remove("over");
 $("drop").ondrop = (e) => { e.preventDefault(); $("drop").classList.remove("over"); loadFile(e.dataTransfer.files[0]); };
-$("run").onclick = run;
 $("clear").onclick = clearPhoto;
 init();
 </script>
