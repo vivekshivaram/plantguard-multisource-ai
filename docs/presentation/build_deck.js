@@ -165,6 +165,40 @@ T.wild_stats.forEach((st, i) => stat(s, 0.5 + i * 3.05, 1.5, 2.85, st.value, st.
 bullets(s, T.wild_points, { x: 0.5, y: 3.1, w: 9, h: 2.0 }, 14);
 notes(s, "wild");
 
+// 9b. Data recap (numbers per disease) before the error analysis
+s = pres.addSlide({ masterName: "CONTENT" });
+title(s, "The numbers behind the results", "Photos per disease in each set (E2: PlantVillage + PlantDoc)");
+{
+  const split = JSON.parse(fs.readFileSync(R("results/data/split_summary.json"), "utf8")).counts;
+  const wild = JSON.parse(fs.readFileSync(R("results/evaluation/plantwild/E5_run_record.json"), "utf8")).class_counts;
+  const n = (set, src, cls) => split[`${set}|${src}|${cls}`] || 0;
+  const NAMES = { Apple___Apple_scab: "Apple scab", Grape___Black_rot: "Grape black rot", Potato___Early_blight: "Potato early blight",
+    Potato___Late_blight: "Potato late blight", Tomato___Early_blight: "Tomato early blight", Tomato___Late_blight: "Tomato late blight" };
+  const fmt = (v) => v.toLocaleString("en-US");
+  const classes = Object.keys(NAMES);
+  const train = classes.map((c) => n("train", "plantvillage", c) + n("train", "plantdoc", c));
+  const trainTotal = train.reduce((a, b) => a + b, 0);
+  const head = ["Disease", "Training", "% of training", "Real-world %", "Validation", "Test", "PlantWild"];
+  const body = classes.map((c, i) => {
+    const pd = n("train", "plantdoc", c);
+    return [NAMES[c], fmt(train[i]), (100 * train[i] / trainTotal).toFixed(1) + "%", (100 * pd / train[i]).toFixed(0) + "%",
+      fmt(n("validation", "plantvillage", c) + n("validation", "plantdoc", c)),
+      fmt(n("test_public", "plantvillage", c) + n("test_public", "plantdoc", c)), fmt(wild[c] || 0)];
+  });
+  const sum = (set) => classes.reduce((a, c) => a + n(set, "plantvillage", c) + n(set, "plantdoc", c), 0);
+  const pdTotal = classes.reduce((a, c) => a + n("train", "plantdoc", c), 0);
+  const total = ["Total", fmt(trainTotal), "100%", (100 * pdTotal / trainTotal).toFixed(0) + "%", fmt(sum("validation")),
+    fmt(sum("test_public")), fmt(Object.values(wild).reduce((a, b) => a + b, 0))];
+  const rows = [head, ...body, total].map((r, i) => r.map((cell, j) => ({ text: cell, options: {
+    bold: i === 0 || i === body.length + 1 || (i === 1 && (j === 1 || j === 3)),
+    color: i === 0 ? WHITE : INK, fill: { color: i === 0 ? FOREST : (i === body.length + 1 ? "E3ECDD" : (i % 2 ? WHITE : "F4F7F1")) },
+    align: j === 0 ? "left" : "right", fontSize: 12, fontFace: BODY } })));
+  s.addTable(rows, { x: 0.5, y: 1.35, w: 9, colW: [2.1, 1.0, 1.25, 1.35, 1.1, 1.0, 1.2], rowH: 0.3,
+    border: { type: "solid", color: "DDE5D6", pt: 0.75 } });
+}
+bullets(s, T.recap_points, { x: 0.5, y: 4.0, w: 9, h: 1.15 }, 12);
+notes(s, "recap");
+
 // 10. Error analysis
 s = pres.addSlide({ masterName: "CONTENT" });
 title(s, "Where the model goes wrong", T.error_subtitle);

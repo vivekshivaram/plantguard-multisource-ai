@@ -185,6 +185,12 @@
     "takeaways": "[Vivek Singh] To sum up. Situation: plant-disease models do great on lab photos but fail on real photos. Task: find what helps on new web photos. Action: a fair data split, four experiments, a model chosen by cross-validation, a one-time outside test, Grad-CAM checks and a web demo. Result: adding just 416 real-world photos tripled the score on new web photos, with no loss on lab photos.",
     "limitations": "[Vivek Singh] Our work has limits. Some test sets are small, so some scores are uncertain. We did not re-check PlantWild's labels. Each model was trained once, with short training. And there is no healthy class. Next, we would collect more field photos, add healthy and unsure answers, train longer, and teach the model to ignore the background.",
     "team": "[All three, about 15 seconds each] Each of us says one sentence about our own part. Vivek Shivaram: the datasets, the download pipeline and the duplicate checks. Smriti Shikha: model training, the four experiments, cross-validation and choosing the final model. Vivek Singh: the data split, testing, Grad-CAM, the web demo and the report. We also used an AI assistant, Claude, for code and writing, and we checked all of its work.",
-    "thanks": "[Vivek Singh] Thank you for watching. The demo and the code are at these links, and our main references are listed here."
-  }
+    "thanks": "[Vivek Singh] Thank you for watching. The demo and the code are at these links, and our main references are listed here.",
+    "recap": "[Vivek Singh] Before we look at the mistakes, here are the numbers behind them. Each row is one disease. Training is fairly balanced: each disease is 12 to 21 percent of the training photos, and the loss weights even this out. But real-world photos are a small part of every class, only 5 to 14 percent. Notice apple scab in the first row: it has the fewest training photos, 496, but the highest share of real-world photos, 14 percent. Keep that in mind for the next slide. Also, the real-world test set is small, only 5 to 10 PlantDoc photos per disease, so those scores are uncertain. PlantWild gives us 39 to 49 photos per disease."
+  },
+  "recap_points": [
+    "Training is fairly balanced across diseases (12–21% each), and loss weights even out the rest",
+    "Real-world photos are only 5–14% of each disease. Apple scab has the fewest photos (496) but the highest real-world share (14%)",
+    "Real-world test photos are few (5–10 per disease in PlantDoc), so those scores are uncertain; PlantWild has 39–49 per disease"
+  ]
 }
