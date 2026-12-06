@@ -159,7 +159,7 @@
     }
   ],
   "ai_note": "AI use: Anthropic's Claude helped write code, the report and these slides; the team directed and checked the work. Details in the report, Appendix E.",
-  "links": "Demo: huggingface.co/spaces/vivekingh/plantguard-leaf-disease   ·   Code: github.com/vivekshivaram/plantguard-multisource-ai",
+  "links": "Demo: vivekingh-plantguard-leaf-disease.static.hf.space   ·   Code: github.com/vivekshivaram/plantguard-multisource-ai",
   "references": [
     "Hughes, D. P., & Salathé, M. (2015). An open access repository of images on plant health to enable the development of mobile disease diagnostics. arXiv:1511.08060.",
     "Singh, D., et al. (2020). PlantDoc: A dataset for visual plant disease detection. CoDS-COMAD 2020, 249–253.",

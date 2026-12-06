@@ -4,7 +4,7 @@ Combine controlled and real-world leaf images to evaluate crop-disease classifie
 
 ## AAI-521 Final Project (Team 6): Six-Class Cross-Source Study
 
-**Team:** Vivek Shivaram, Smriti Shikha, Vivek Singh. **Live demo:** [https://huggingface.co/spaces/vivekingh/plantguard-leaf-disease](https://huggingface.co/spaces/vivekingh/plantguard-leaf-disease)
+**Team:** Vivek Shivaram, Smriti Shikha, Vivek Singh. **Live demo:** [https://vivekingh-plantguard-leaf-disease.static.hf.space](https://vivekingh-plantguard-leaf-disease.static.hf.space)
 
 The final course project trains and evaluates classifiers on the **six diseases shared by all three image sources** (apple scab, grape black rot, potato early/late blight, tomato early/late blight):
 

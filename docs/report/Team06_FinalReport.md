@@ -238,7 +238,7 @@ Zhou, B., Khosla, A., Lapedriza, A., Oliva, A., & Torralba, A. (2016). Learning 
 - **Configuration and results:**
   - `configs/final_experiments.json` holds all hyper-parameters and the pre-registered selection rule.
   - Every number in this report is read from `results/`: `comparison.csv`, `evaluation/*.csv`, `evaluation/bootstrap_ci.csv` and `selection.json`.
-- **Demo:** <https://vivekingh-plantguard-leaf-disease.static.hf.space> (Space page: <https://huggingface.co/spaces/vivekingh/plantguard-leaf-disease>).
+- **Demo:** <https://vivekingh-plantguard-leaf-disease.static.hf.space>.
   - Hugging Face no longer hosts Gradio apps for free, so the public demo is a static page. The frozen E2 model, exported to ONNX, runs in the browser.
   - A local Gradio version is in `app/app.py`.
   - `scripts/export_web_demo.py` checks that the browser model reproduces the PyTorch probabilities and Grad-CAM maps to within $2\times10^{-5}$.
