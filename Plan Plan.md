@@ -2,8 +2,6 @@
 
 **Purpose:** Combine controlled and real-world plant-leaf images, train robust classifiers, and evaluate the frozen final model on a separate website-sourced dataset. Original smartphone photography is no longer required; website provenance independence is not assumed.
 
-**Current priority:** obtain named review of Engineer 1's executed conservative candidate handoff and address its limited combined-source training support. The candidate contains 3,038 images across three classes, but only two PlantDoc training images; a meaningful E2-E4 source comparison needs additional grouping evidence or an explicitly reviewed redesign. Engineer 2's limited pre-training configuration, gated loaders/model setup, real candidate audit, and synthetic CUDA architecture checks are prepared. Human G1-G5 approvals, official release execution, production preprocessing/training, and Engineer 3 evaluation/reporting remain pending. No approval or measured performance is inferred from machine checks.
-
 Use the existing system Python 3.11.5 without a virtual environment. This setup scope excludes tests, CI test jobs, and Git initialization/commits. See the [README](README.md) for command discovery and the overall delivery checklist.
 
 ## 1. Scope and Success Criteria
