@@ -114,3 +114,22 @@ def image_grid(images: list[np.ndarray], captions: list[str], title: str, path: 
         axis.set_title(caption, fontsize=7, color=TEXT)
     figure.suptitle(title, fontsize=11, color=TEXT)
     save(figure, path)
+
+
+def paired_strip(originals: list[np.ndarray], overlays: list[np.ndarray], captions: list[str], path: Path) -> None:
+    """Two rows for slides: each photo as the model sees it (top) and with its Grad-CAM heat map (bottom)."""
+    columns = len(originals)
+    figure, axes = plt.subplots(2, columns, figsize=(3 * columns, 6.9), layout="constrained")
+    axes = np.atleast_2d(axes)
+    for column, (original, heat, caption) in enumerate(zip(originals, overlays, captions)):
+        axes[0, column].imshow(original)
+        axes[0, column].set_title(caption, fontsize=11, color=TEXT)
+        axes[1, column].imshow(heat)
+    for axis in axes.ravel():
+        axis.set_xticks([])
+        axis.set_yticks([])
+        for spine in axis.spines.values():
+            spine.set_visible(False)
+    axes[0, 0].set_ylabel("Photo (model input)", fontsize=12, color=TEXT)
+    axes[1, 0].set_ylabel("Grad-CAM (red = most influence)", fontsize=12, color=TEXT)
+    save(figure, path)

@@ -208,9 +208,9 @@ notes(s, "errors");
 
 // 11. Grad-CAM
 s = pres.addSlide({ masterName: "CONTENT" });
-title(s, "Grad-CAM: where is the model looking?", "Red = the parts of the photo that most influenced the answer");
-image(s, "results/figures/gradcam_strip.png", 0.4, 1.3, 9.2, 2.6);
-bullets(s, T.gradcam_points, { x: 0.5, y: 4.0, w: 9, h: 1.1 }, 13);
+title(s, "Grad-CAM: where is the model looking?", "Top: the photo the model sees. Bottom: where it looked (red = most influence)");
+image(s, "results/figures/gradcam_pairs.png", 0.3, 1.25, 6.55, 3.85);
+bullets(s, T.gradcam_points, { x: 7.0, y: 1.3, w: 2.65, h: 3.8 }, 12);
 notes(s, "gradcam");
 
 // 12. Demo

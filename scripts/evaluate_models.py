@@ -158,7 +158,10 @@ def gradcam() -> None:
     model, _ = modeling.load_checkpoint(ROOT / f"models/{experiment}/best.pt")
     cam = GradCAM(model)
     cache = modeling.ImageCache(ROOT / "data/processed/subset_224")
-    review, images, captions = [], [], []
+    previous = {}  # keep reviewer notes when the figures are regenerated
+    if (EVALUATION / "gradcam_review.csv").exists():
+        previous = {r["image_id"]: r["reviewer_observation"] for r in read_csv(EVALUATION / "gradcam_review.csv")}
+    review, images, originals, captions = [], [], [], []
     for source in ("plantvillage", "plantdoc"):
         subset = [p for p in predictions if p["source"] == source]
         correct = sorted((p for p in subset if p["true_label"] == p["predicted_label"]),
@@ -171,6 +174,7 @@ def gradcam() -> None:
                 image = np.array(cache[pick["image_id"]])
                 heat, _ = cam(image)
                 images.append(np.asarray(overlay(image, heat)))
+                originals.append(image)
                 captions.append(f"{source} | {kind}\ntrue: {SHORT[pick['true_label']]}\n"
                                 f"pred: {SHORT[pick['predicted_label']]} ({float(pick['confidence']):.2f})")
                 review.append({"image_id": pick["image_id"], "source": source, "category": kind,
@@ -178,7 +182,7 @@ def gradcam() -> None:
                                "confidence": pick["confidence"],
                                "padding_attention_share": round(padding_attention(image, heat), 4),
                                "original_path": rows[pick["image_id"]]["original_path"],
-                               "reviewer_observation": ""})
+                               "reviewer_observation": previous.get(pick["image_id"], "")})
     figures.image_grid(images, captions, f"Grad-CAM, {experiment} on public test (red = high influence)",
                        FIGURES / "gradcam_gallery.png")
     # One-row strip for slides: PlantVillage correct, PlantDoc correct / incorrect / uncertain.
@@ -187,6 +191,14 @@ def gradcam() -> None:
              if any((r["source"], r["category"]) == key for r in review)]
     figures.image_grid([images[i] for i in strip], [captions[i] for i in strip], "", FIGURES / "gradcam_strip.png",
                        columns=len(strip))
+    # Slide version: the photo as the model sees it above its heat map, numbered for the talk.
+    labels = {"plantvillage": "Lab photo", "plantdoc": "Real-world photo"}
+    pair_captions = [f"{n}. {labels[review[i]['source']]}, {review[i]['category']}\n"
+                     f"true: {SHORT[review[i]['true_label']]}\n"
+                     f"pred: {SHORT[review[i]['predicted_label']]} ({float(review[i]['confidence']):.0%})"
+                     for n, i in enumerate(strip, start=1)]
+    figures.paired_strip([originals[i] for i in strip], [images[i] for i in strip], pair_captions,
+                         FIGURES / "gradcam_pairs.png")
     write_rows(EVALUATION / "gradcam_review.csv", review)
 
 
