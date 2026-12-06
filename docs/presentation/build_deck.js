@@ -167,7 +167,7 @@ notes(s, "wild");
 
 // 9b. Data recap (numbers per disease) before the error analysis
 s = pres.addSlide({ masterName: "CONTENT" });
-title(s, "The numbers behind the results", "Photos per disease in each set (E2: PlantVillage + PlantDoc)");
+title(s, "The numbers behind the results", "Photos per disease in each set.  PV = PlantVillage (lab photos), PD = PlantDoc (real-world photos)");
 {
   const split = JSON.parse(fs.readFileSync(R("results/data/split_summary.json"), "utf8")).counts;
   const wild = JSON.parse(fs.readFileSync(R("results/evaluation/plantwild/E5_run_record.json"), "utf8")).class_counts;
@@ -178,7 +178,7 @@ title(s, "The numbers behind the results", "Photos per disease in each set (E2: 
   const classes = Object.keys(NAMES);
   const train = classes.map((c) => n("train", "plantvillage", c) + n("train", "plantdoc", c));
   const trainTotal = train.reduce((a, b) => a + b, 0);
-  const head = ["Disease", "Training", "% of training", "Real-world %", "Validation", "Test", "PlantWild"];
+  const head = ["Disease", "Training\n(PV + PD)", "% of\ntraining", "Real-world %\n(PD ÷ training)", "Validation\n(PV + PD)", "Test\n(PV + PD)", "Outside test\n(PlantWild)"];
   const body = classes.map((c, i) => {
     const pd = n("train", "plantdoc", c);
     return [NAMES[c], fmt(train[i]), (100 * train[i] / trainTotal).toFixed(1) + "%", (100 * pd / train[i]).toFixed(0) + "%",
@@ -193,10 +193,10 @@ title(s, "The numbers behind the results", "Photos per disease in each set (E2: 
     bold: i === 0 || i === body.length + 1 || (i === 1 && (j === 1 || j === 3)),
     color: i === 0 ? WHITE : INK, fill: { color: i === 0 ? FOREST : (i === body.length + 1 ? "E3ECDD" : (i % 2 ? WHITE : "F4F7F1")) },
     align: j === 0 ? "left" : "right", fontSize: 12, fontFace: BODY } })));
-  s.addTable(rows, { x: 0.5, y: 1.35, w: 9, colW: [2.1, 1.0, 1.25, 1.35, 1.1, 1.0, 1.2], rowH: 0.3,
+  s.addTable(rows, { x: 0.5, y: 1.3, w: 9, colW: [1.9, 1.05, 0.95, 1.5, 1.15, 1.05, 1.4], rowH: [0.5, 0.28, 0.28, 0.28, 0.28, 0.28, 0.28, 0.28],
     border: { type: "solid", color: "DDE5D6", pt: 0.75 } });
 }
-bullets(s, T.recap_points, { x: 0.5, y: 4.0, w: 9, h: 1.15 }, 12);
+bullets(s, T.recap_points, { x: 0.5, y: 4.02, w: 9, h: 1.15 }, 12);
 notes(s, "recap");
 
 // 10. Error analysis
